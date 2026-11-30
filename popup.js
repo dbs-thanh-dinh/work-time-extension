@@ -79,8 +79,8 @@ async function pasteFromClipboard() {
         return;
     }
     textarea.value = text;
+    // Status banner is already a live region; a toast with the same text would be read twice
     setStatus("Đã dán từ clipboard", "ok");
-    showToast("Đã dán từ clipboard", "info");
     autoCalcIfValid(text);
 }
 function autoCalcIfValid(text) {
@@ -106,7 +106,6 @@ async function init() {
         case "clipboard":
             textarea.value = source.text;
             setStatus("Đã đọc dữ liệu từ clipboard ✓", "ok");
-            showToast("Đã đọc clipboard", "info");
             runCalculation();
             return;
         case "saved":
