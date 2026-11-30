@@ -53,16 +53,16 @@ Hiện chưa có test, lint hay CI.
 
 ### Giai đoạn 1 — Sửa lỗi và nền tảng (rủi ro thấp)
 
-- [ ] **1.1** Sửa `@import` font: chuyển lên đầu `popup.css`, hoặc dùng `<link rel="preconnect">` + `<link>` trong `popup.html`.
-- [ ] **1.2** Thêm test cho `utils/calculator.ts` (parse, calculate, formatMinutes, biên `00:00`, `24:00`, dòng rỗng).
+- [x] **1.1** Sửa `@import` font: chuyển lên đầu `popup.css`, hoặc dùng `<link rel="preconnect">` + `<link>` trong `popup.html`.
+- [x] **1.2** Thêm test cho `utils/calculator.ts` (parse, calculate, formatMinutes, biên `00:00`, `24:00`, dòng rỗng).
 - [x] **1.3** Thêm ESLint + script `lint`, `typecheck`, `test`. Đảm bảo khớp quy trình trong `CLAUDE.md`.
-- [ ] **1.4** Đổi `clean` sang script cross-platform (ví dụ `rimraf` hoặc `node -e`).
+- [x] **1.4** Đổi `clean` sang script cross-platform (ví dụ `rimraf` hoặc `node -e`).
 - [x] **1.5** Đổi tên interface theo quy ước `I` prefix.
 - [ ] **1.6** Sửa hiển thị dư = 0 (`+00:00` → `00:00`, không có nhãn Dư/Thiếu).
 
 ### Giai đoạn 2 — Cải thiện UX
 
-- [ ] **2.1** Báo lỗi theo dòng: "Dòng 3 (`8:7x`) không hợp lệ". Tô đỏ dòng sai trong textarea hoặc hiện danh sách lỗi.
+- [x] **2.1** Báo lỗi theo dòng (danh sách trong thẻ kết quả, không tô đỏ textarea; cần kiểm tra tay): "Dòng 3 (`8:7x`) không hợp lệ". Tô đỏ dòng sai trong textarea hoặc hiện danh sách lỗi.
 - [ ] **2.2** Tính toán theo thời gian thực khi gõ/paste (debounce ~300ms). Có thể bỏ nút "Tính toán", giữ Ctrl+Enter.
 - [ ] **2.3** Thêm `aria-label` cho nút icon, `aria-live="polite"` cho kết quả và toast.
 - [ ] **2.4** Nút "Sao chép kết quả" để dán vào email/báo cáo.
