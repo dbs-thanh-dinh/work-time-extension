@@ -3,7 +3,9 @@
  * Main controller for Work Time Calculator popup UI
  */
 
-import { parseInput, calculate, formatMinutes } from "./utils/calculator.js";
+import { parseInput, calculate } from "./utils/calculator.js";
+import { renderResultHtml, renderEmptyHtml } from "./utils/result-view.js";
+import { resolveInitialSource } from "./utils/initial-source.js";
 
 // ── DOM refs ──────────────────────────────────────────────────────────────────
 const statusBanner = document.getElementById("status-banner") as HTMLDivElement;
@@ -59,45 +61,13 @@ function runCalculation() {
   const { validLines, skippedCount } = parseInput(raw);
 
   if (validLines.length === 0) {
-    resultCard.innerHTML = `
-      <div class="result-empty">
-        <span class="result-empty__icon">⚠️</span>
-        <p>Không tìm thấy dữ liệu hợp lệ.</p>
-        <p class="result-empty__hint">Định dạng cần là HH:mm (ví dụ: 08:30)</p>
-      </div>`;
+    resultCard.innerHTML = renderEmptyHtml();
     resultCard.classList.add("result-card--visible");
     return;
   }
 
   const result = calculate(validLines);
-  const totalFormatted    = formatMinutes(result.totalMinutes);
-  const requiredFormatted = formatMinutes(result.requiredMinutes);
-  const diffFormatted     = formatMinutes(Math.abs(result.diffMinutes));
-  const diffSign          = result.isOvertime ? "+" : "-";
-  const diffLabel         = result.isOvertime ? "Dư" : "Thiếu";
-  const diffClass         = result.isOvertime ? "diff--over" : "diff--under";
-
-  resultCard.innerHTML = `
-    <div class="result-grid">
-      <div class="result-item">
-        <span class="result-item__label">Ngày công</span>
-        <span class="result-item__value">${result.workDays}</span>
-      </div>
-      <div class="result-item">
-        <span class="result-item__label">Tổng giờ</span>
-        <span class="result-item__value">${totalFormatted}</span>
-      </div>
-      <div class="result-item">
-        <span class="result-item__label">Giờ chuẩn</span>
-        <span class="result-item__value result-item__value--muted">${requiredFormatted}</span>
-      </div>
-      <div class="result-item result-item--highlight ${diffClass}">
-        <span class="result-item__label">${diffLabel}</span>
-        <span class="result-item__value">${diffSign}${diffFormatted}</span>
-      </div>
-    </div>
-    ${skippedCount > 0 ? `<p class="result-skipped">Đã bỏ qua ${skippedCount} dòng không hợp lệ</p>` : ""}
-  `;
+  resultCard.innerHTML = renderResultHtml(result, skippedCount);
   resultCard.classList.add("result-card--visible");
   saveInput(raw);
   showToast("Tính toán thành công ✓", "success");
@@ -142,27 +112,24 @@ function clearAll() {
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 async function init() {
-  // Try clipboard first
   const clipText = await readClipboard();
+  const saved = await loadSavedInput();
+  const source = resolveInitialSource(clipText, saved);
 
-  if (clipText.trim()) {
-    const { validLines } = parseInput(clipText);
-    if (validLines.length > 0) {
-      textarea.value = clipText;
+  switch (source.kind) {
+    case "clipboard":
+      textarea.value = source.text;
       setStatus("Đã đọc dữ liệu từ clipboard ✓", "ok");
       showToast("Đã đọc clipboard", "info");
       runCalculation();
       return;
-    }
-  }
-
-  // Fallback: load last saved input
-  const saved = await loadSavedInput();
-  if (saved) {
-    textarea.value = saved;
-    setStatus("Dữ liệu lần trước", "neutral");
-  } else {
-    setStatus("Không có dữ liệu clipboard — vui lòng paste bên dưới", "warn");
+    case "saved":
+      textarea.value = source.text;
+      setStatus("Dữ liệu lần trước", "neutral");
+      return;
+    case "none":
+      setStatus("Không có dữ liệu clipboard — vui lòng paste bên dưới", "warn");
+      return;
   }
 }
 
