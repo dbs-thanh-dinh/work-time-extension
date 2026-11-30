@@ -228,8 +228,8 @@ button {
 }
 
 .result-card--visible {
-  /* Large enough for 10 invalid lines plus the summary line */
-  max-height: 500px;
+  /* Large enough for 10 wrapped invalid lines plus the summary line */
+  max-height: 1000px;
   opacity: 1;
 }
 
