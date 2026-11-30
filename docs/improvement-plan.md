@@ -1,7 +1,7 @@
 # Kế hoạch cải tiến — Work Time Calculator
 
 > Tài liệu ghi lại kết quả phân tích dự án và các đề xuất cải tiến UI/UX, tính năng.
-> Trạng thái: **chưa triển khai**.
+> Trạng thái: **đang triển khai** (Giai đoạn 1 và 2 phần lớn đã xong; Giai đoạn 3, 4 chưa làm).
 
 ---
 
@@ -14,6 +14,9 @@ Chrome Extension (Manifest V3) tính ngày công và tổng giờ làm việc t�
 | `popup.html` | Giao diện popup |
 | `popup.ts` / `popup.js` | Controller: DOM, clipboard, storage |
 | `utils/calculator.ts` / `.js` | Logic thuần: parse, tính toán, format |
+| `utils/result-view.ts` / `.js` | Tạo HTML thẻ kết quả (hàm thuần) |
+| `utils/initial-source.ts` / `.js` | Chọn nguồn dữ liệu khi mở popup (hàm thuần) |
+| `tests/` | Unit test (vitest) |
 | `popup.css` | Style, có dark mode theo hệ thống |
 
 Đã có unit test (vitest) và lint (ESLint). Chưa có CI.
@@ -35,7 +38,7 @@ Chrome Extension (Manifest V3) tính ngày công và tổng giờ làm việc t�
 ### 2.3. Trải nghiệm người dùng
 
 - ✅ (đã sửa, mục 2.1) Khi có dòng sai định dạng, chỉ hiện "Đã bỏ qua N dòng", không chỉ ra dòng nào.
-- Dòng `00:00` bị bỏ hẳn khỏi số ngày công (ngày nghỉ/nghỉ phép). Không có tùy chọn, README cũng không giải thích rõ.
+- ✅ (một phần, mục 2.5) Dòng `00:00` bị bỏ hẳn khỏi số ngày công (ngày nghỉ/nghỉ phép). Đã có ghi chú trong UI và README; chưa có tùy chọn.
 - Dòng dư bằng 0 hiển thị `+00:00 Dư`.
 
 ### 2.4. Accessibility
@@ -62,7 +65,7 @@ Chrome Extension (Manifest V3) tính ngày công và tổng giờ làm việc t�
 
 ### Giai đoạn 2 — Cải thiện UX
 
-- [x] **2.1** Báo lỗi theo dòng (danh sách trong thẻ kết quả, không tô đỏ textarea; cần kiểm tra tay): "Dòng 3 (`8:7x`) không hợp lệ". Tô đỏ dòng sai trong textarea hoặc hiện danh sách lỗi.
+- [x] **2.1** Báo lỗi theo dòng: "Dòng 3: `8:7x`" trong thẻ kết quả (không tô đỏ textarea, đã quyết định). Cần kiểm tra tay.
 - [ ] **2.2** Tính toán theo thời gian thực khi gõ/paste (debounce ~300ms). Có thể bỏ nút "Tính toán", giữ Ctrl+Enter.
 - [x] **2.3** Thêm `aria-label` cho nút icon, `aria-live="polite"` cho kết quả và toast. (Cần kiểm tra tay với screen reader.)
 - [ ] **2.4** Nút "Sao chép kết quả" để dán vào email/báo cáo.

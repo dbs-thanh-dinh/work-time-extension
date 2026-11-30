@@ -15,7 +15,7 @@
 - ✅ Lưu dữ liệu lần cuối
 - ✅ Dark mode tự động theo Chrome theme
 - ✅ Ctrl+Enter để tính nhanh
-- ✅ Báo số thứ tự các dòng sai định dạng (tối đa 10 dòng)
+- ✅ Báo số thứ tự các dòng không hợp lệ (hiển thị tối đa 10 dòng, phần còn lại gộp thành "và N dòng khác")
 
 ## Định dạng dữ liệu
 
@@ -27,13 +27,13 @@ Mỗi dòng một giá trị `HH:mm`:
 08:20
 ```
 
-- Dòng trống → bỏ qua, không tính vào số dòng bỏ qua
-- Dòng không hợp lệ (sai định dạng hoặc giá trị ngoài khoảng `00:00`–`23:59`) → bỏ qua và báo số thứ tự dòng trong thẻ kết quả, ví dụ `Dòng 3: 8.5`
+- Dòng trống → bỏ qua, không tính vào số bỏ qua, nhưng vẫn được tính vào số thứ tự dòng
+- Dòng không hợp lệ (sai định dạng, hoặc giờ > 23, phút > 59) → bỏ qua và báo số thứ tự dòng trong thẻ kết quả, ví dụ `Dòng 3: 8.5`
 - `00:00` → bỏ qua hoàn toàn (xem bên dưới)
 
 ### Về `00:00`
 
-`00:00` được coi là **ngày nghỉ** (nghỉ phép, nghỉ lễ) nên không tính vào số ngày công. Dòng này **không** được báo là dòng lỗi, nhưng vẫn được đếm trong thông báo "Đã bỏ qua N dòng (không hợp lệ hoặc 00:00)".
+`00:00` được coi là **ngày nghỉ** (nghỉ phép, nghỉ lễ) nên không tính vào số ngày công. Dòng này **không** được báo là dòng lỗi, nhưng vẫn được đếm trong thông báo "Đã bỏ qua N dòng (không hợp lệ hoặc 00:00)". Thông báo này chỉ hiện khi có ít nhất một dòng hợp lệ.
 
 Hiện chưa có tùy chọn để tính `00:00` là ngày công.
 
