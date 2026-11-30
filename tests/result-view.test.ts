@@ -112,7 +112,7 @@ describe("renderResultHtml", () => {
     const withSkipped = renderResultHtml(calculate(["08:00"]), 2);
     const withoutSkipped = renderResultHtml(calculate(["08:00"]), 0);
 
-    expect(withSkipped).toContain("Đã bỏ qua 2 dòng không hợp lệ");
+    expect(withSkipped).toContain("Đã bỏ qua 2 dòng (không hợp lệ hoặc 00:00)");
     expect(withoutSkipped).not.toContain("result-skipped");
   });
 

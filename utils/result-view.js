@@ -63,7 +63,7 @@ export function renderResultHtml(result, skippedCount, invalidLines = []) {
         <span class="result-item__value">${diffSign}${diffFormatted}</span>
       </div>
     </div>
-    ${skippedCount > 0 ? `<p class="result-skipped">Đã bỏ qua ${skippedCount} dòng không hợp lệ</p>` : ""}
+    ${skippedCount > 0 ? `<p class="result-skipped">Đã bỏ qua ${skippedCount} dòng (không hợp lệ hoặc 00:00)</p>` : ""}
     ${renderInvalidLinesHtml(invalidLines)}
   `;
 }
