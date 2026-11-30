@@ -5,7 +5,7 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "clean": "rm -f popup.js utils/calculator.js utils/result-view.js utils/initial-source.js",
+    "clean": "node -e \"const fs=require('fs');for(const f of ['popup.js','utils/calculator.js','utils/result-view.js','utils/initial-source.js'])fs.rmSync(f,{force:true})\"",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
     "test": "vitest run",
     "lint": "eslint ."
