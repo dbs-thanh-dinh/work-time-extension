@@ -172,6 +172,11 @@ textarea::placeholder { color: var(--text-muted); font-family: var(--font-body);
   margin-top: 4px;
 }
 
+.textarea-hint__note {
+  display: block;
+  margin-top: 2px;
+}
+
 /* ── Buttons ────────────────────────────────────────────────────────────────── */
 .btn-row {
   display: grid;

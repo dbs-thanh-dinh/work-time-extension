@@ -18,7 +18,7 @@
   </header>
 
   <!-- Status -->
-  <div id="status-banner" class="status-banner status-banner--neutral">
+  <div id="status-banner" class="status-banner status-banner--neutral" aria-live="polite">
     <span id="status-text">Đang khởi động…</span>
   </div>
 
@@ -33,18 +33,18 @@
         placeholder="Paste dữ liệu vào đây&#10;Ví dụ:&#10;08:30&#10;07:45&#10;08:20"
         spellcheck="false"
       ></textarea>
-      <p class="textarea-hint">Mỗi dòng một giá trị HH:mm — Ctrl+Enter để tính nhanh</p>
+      <p class="textarea-hint">Mỗi dòng một giá trị HH:mm — Ctrl+Enter để tính nhanh. <span class="textarea-hint__note">00:00 được bỏ qua (ngày nghỉ).</span></p>
     </div>
 
     <!-- Buttons -->
     <div class="btn-row">
       <button id="btn-calc"  class="btn-primary">▶ Tính toán</button>
-      <button id="btn-paste" class="btn-ghost"   title="Dán từ clipboard">📋</button>
-      <button id="btn-clear" class="btn-ghost"   title="Xóa dữ liệu">🗑</button>
+      <button id="btn-paste" class="btn-ghost"   title="Dán từ clipboard" aria-label="Dán từ clipboard">📋</button>
+      <button id="btn-clear" class="btn-ghost"   title="Xóa dữ liệu" aria-label="Xóa dữ liệu">🗑</button>
     </div>
 
     <!-- Result -->
-    <div id="result-card" class="result-card"></div>
+    <div id="result-card" class="result-card" aria-live="polite"></div>
 
   </main>
 
@@ -52,7 +52,7 @@
   <footer class="footer">Made for personal use</footer>
 
   <!-- Toast -->
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="popup.js"></script>
 </body>
