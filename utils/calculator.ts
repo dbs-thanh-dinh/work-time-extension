@@ -4,12 +4,12 @@
  * Parses HH:mm time entries and calculates work day stats
  */
 
-export interface ParseResult {
+export interface IParseResult {
   validLines: string[];
   skippedCount: number;
 }
 
-export interface CalcResult {
+export interface ICalcResult {
   workDays: number;
   totalMinutes: number;
   requiredMinutes: number;
@@ -24,7 +24,7 @@ export const HOURS_PER_DAY = 8;
  * Parse raw text input, extract valid HH:mm lines.
  * Skips: empty lines, 00:00, invalid formats.
  */
-export function parseInput(text: string): ParseResult {
+export function parseInput(text: string): IParseResult {
   const lines = text
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -63,7 +63,7 @@ export function parseInput(text: string): ParseResult {
 /**
  * Calculate work stats from valid HH:mm lines.
  */
-export function calculate(lines: string[]): CalcResult {
+export function calculate(lines: string[]): ICalcResult {
   const workDays = lines.length;
   let totalMinutes = 0;
 
