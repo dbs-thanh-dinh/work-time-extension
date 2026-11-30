@@ -1,6 +1,80 @@
 import { describe, it, expect } from "vitest";
 import { calculate } from "../utils/calculator.js";
-import { renderResultHtml, renderEmptyHtml } from "../utils/result-view.js";
+import {
+  escapeHtml,
+  renderInvalidLinesHtml,
+  renderResultHtml,
+  renderEmptyHtml,
+} from "../utils/result-view.js";
+
+describe("escapeHtml", () => {
+  it("escapes all HTML special characters", () => {
+    expect(escapeHtml(`&<>"'`)).toBe("&amp;&lt;&gt;&quot;&#39;");
+  });
+
+  it("escapes & first so existing entities are not decoded twice", () => {
+    expect(escapeHtml("&lt;")).toBe("&amp;lt;");
+  });
+
+  it("leaves plain text unchanged", () => {
+    expect(escapeHtml("08:30")).toBe("08:30");
+  });
+});
+
+describe("renderInvalidLinesHtml", () => {
+  it("returns an empty string when there are no invalid lines", () => {
+    expect(renderInvalidLinesHtml([])).toBe("");
+  });
+
+  it("lists each invalid line with its line number", () => {
+    const html = renderInvalidLinesHtml([
+      { lineNumber: 3, text: "8.5" },
+      { lineNumber: 7, text: "abc" },
+    ]);
+
+    expect(html).toContain('<ul class="result-invalid">');
+    expect(html).toContain("<li>Dòng 3: <code>8.5</code></li>");
+    expect(html).toContain("<li>Dòng 7: <code>abc</code></li>");
+  });
+
+  it("escapes HTML in user-provided text so it cannot inject markup", () => {
+    const html = renderInvalidLinesHtml([
+      { lineNumber: 1, text: "<img src=x onerror=alert(1)>" },
+    ]);
+
+    expect(html).not.toContain("<img");
+    expect(html).toContain("&lt;img src=x onerror=alert(1)&gt;");
+  });
+
+  it("truncates very long text so the card does not break", () => {
+    const longText = "a".repeat(60);
+    const html = renderInvalidLinesHtml([{ lineNumber: 1, text: longText }]);
+
+    expect(html).toContain("a".repeat(40) + "…");
+    expect(html).not.toContain("a".repeat(41));
+  });
+
+  it("shows at most 10 lines and a summary of the rest", () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      lineNumber: i + 1,
+      text: `bad${i + 1}`,
+    }));
+    const html = renderInvalidLinesHtml(many);
+
+    expect(html).toContain("Dòng 10: <code>bad10</code>");
+    expect(html).not.toContain("Dòng 11");
+    expect(html).toContain("và 2 dòng khác");
+  });
+
+  it("does not show the summary when there are 10 or fewer lines", () => {
+    const ten = Array.from({ length: 10 }, (_, i) => ({
+      lineNumber: i + 1,
+      text: "bad",
+    }));
+
+    expect(renderInvalidLinesHtml(ten)).not.toContain("dòng khác");
+  });
+});
 
 describe("renderResultHtml", () => {
   it("shows work days, totals and overtime label/class", () => {
@@ -38,8 +112,22 @@ describe("renderResultHtml", () => {
     const withSkipped = renderResultHtml(calculate(["08:00"]), 2);
     const withoutSkipped = renderResultHtml(calculate(["08:00"]), 0);
 
-    expect(withSkipped).toContain("Đã bỏ qua 2 dòng không hợp lệ");
+    expect(withSkipped).toContain("Đã bỏ qua 2 dòng (không hợp lệ hoặc 00:00)");
     expect(withoutSkipped).not.toContain("result-skipped");
+  });
+
+  it("lists invalid lines below the result when provided", () => {
+    const html = renderResultHtml(calculate(["08:00"]), 1, [
+      { lineNumber: 2, text: "8.5" },
+    ]);
+
+    expect(html).toContain("Dòng 2: <code>8.5</code>");
+  });
+
+  it("does not render an invalid-lines list when none are provided", () => {
+    const html = renderResultHtml(calculate(["08:00"]), 0);
+
+    expect(html).not.toContain("result-invalid");
   });
 });
 
@@ -50,5 +138,12 @@ describe("renderEmptyHtml", () => {
     expect(html).toContain("result-empty");
     expect(html).toContain("Không tìm thấy dữ liệu hợp lệ.");
     expect(html).toContain("Định dạng cần là HH:mm (ví dụ: 08:30)");
+  });
+
+  it("lists the invalid lines that caused the empty result", () => {
+    const html = renderEmptyHtml([{ lineNumber: 1, text: "abc" }]);
+
+    expect(html).toContain("result-empty");
+    expect(html).toContain("Dòng 1: <code>abc</code>");
   });
 });

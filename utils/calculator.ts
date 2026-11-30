@@ -4,9 +4,18 @@
  * Parses HH:mm time entries and calculates work day stats
  */
 
+export interface IInvalidLine {
+  /** 1-based line number in the raw input, blank lines included */
+  lineNumber: number;
+  text: string;
+}
+
 export interface IParseResult {
   validLines: string[];
+  /** All lines not used in the calculation: invalid lines plus 00:00 */
   skippedCount: number;
+  /** Lines with wrong format or out-of-range values (00:00 is not included) */
+  invalidLines: IInvalidLine[];
 }
 
 export interface ICalcResult {
@@ -25,18 +34,19 @@ export const HOURS_PER_DAY = 8;
  * Skips: empty lines, 00:00, invalid formats.
  */
 export function parseInput(text: string): IParseResult {
-  const lines = text
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0);
-
   const validLines: string[] = [];
+  const invalidLines: IInvalidLine[] = [];
   let skippedCount = 0;
 
-  for (const line of lines) {
+  text.split(/\r?\n/).forEach((rawLine, index) => {
+    const line = rawLine.trim();
+    // Blank lines are ignored, but still counted in the line number
+    if (line.length === 0) return;
+
     if (!/^\d{1,2}:\d{2}$/.test(line)) {
       skippedCount++;
-      continue;
+      invalidLines.push({ lineNumber: index + 1, text: line });
+      return;
     }
 
     const [hStr, mStr] = line.split(":");
@@ -45,19 +55,20 @@ export function parseInput(text: string): IParseResult {
 
     if (h < 0 || h > 23 || m < 0 || m > 59) {
       skippedCount++;
-      continue;
+      invalidLines.push({ lineNumber: index + 1, text: line });
+      return;
     }
 
-    // 00:00 → skip entirely
+    // 00:00 → skip entirely (not reported as invalid)
     if (h === 0 && m === 0) {
       skippedCount++;
-      continue;
+      return;
     }
 
     validLines.push(line);
-  }
+  });
 
-  return { validLines, skippedCount };
+  return { validLines, skippedCount, invalidLines };
 }
 
 /**

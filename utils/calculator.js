@@ -10,32 +10,35 @@ export const HOURS_PER_DAY = 8;
  * Skips: empty lines, 00:00, invalid formats.
  */
 export function parseInput(text) {
-    const lines = text
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter((l) => l.length > 0);
     const validLines = [];
+    const invalidLines = [];
     let skippedCount = 0;
-    for (const line of lines) {
+    text.split(/\r?\n/).forEach((rawLine, index) => {
+        const line = rawLine.trim();
+        // Blank lines are ignored, but still counted in the line number
+        if (line.length === 0)
+            return;
         if (!/^\d{1,2}:\d{2}$/.test(line)) {
             skippedCount++;
-            continue;
+            invalidLines.push({ lineNumber: index + 1, text: line });
+            return;
         }
         const [hStr, mStr] = line.split(":");
         const h = parseInt(hStr, 10);
         const m = parseInt(mStr, 10);
         if (h < 0 || h > 23 || m < 0 || m > 59) {
             skippedCount++;
-            continue;
+            invalidLines.push({ lineNumber: index + 1, text: line });
+            return;
         }
-        // 00:00 → skip entirely
+        // 00:00 → skip entirely (not reported as invalid)
         if (h === 0 && m === 0) {
             skippedCount++;
-            continue;
+            return;
         }
         validLines.push(line);
-    }
-    return { validLines, skippedCount };
+    });
+    return { validLines, skippedCount, invalidLines };
 }
 /**
  * Calculate work stats from valid HH:mm lines.

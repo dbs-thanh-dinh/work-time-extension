@@ -58,18 +58,20 @@ function runCalculation() {
     return;
   }
 
-  const { validLines, skippedCount } = parseInput(raw);
+  // Parse the untrimmed text so reported line numbers match the textarea
+  const { validLines, skippedCount, invalidLines } = parseInput(textarea.value);
 
   if (validLines.length === 0) {
-    resultCard.innerHTML = renderEmptyHtml();
+    resultCard.innerHTML = renderEmptyHtml(invalidLines);
     resultCard.classList.add("result-card--visible");
     return;
   }
 
   const result = calculate(validLines);
-  resultCard.innerHTML = renderResultHtml(result, skippedCount);
+  resultCard.innerHTML = renderResultHtml(result, skippedCount, invalidLines);
   resultCard.classList.add("result-card--visible");
-  saveInput(raw);
+  // Save untrimmed so line numbers stay consistent after restore
+  saveInput(textarea.value);
   showToast("Tính toán thành công ✓", "success");
 }
 

@@ -1,3 +1,6 @@
+/* @import must be the first rule in the file, otherwise browsers ignore it */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap');
+
 /* ── Reset & Base ───────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -40,8 +43,6 @@
     --shadow-md:   0 4px 16px rgba(0,0,0,.4);
   }
 }
-
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap');
 
 body {
   width: 360px;
@@ -275,6 +276,24 @@ button {
   border-top: 1px solid var(--border);
   background: var(--bg);
 }
+
+.result-invalid {
+  list-style: none;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--under);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.result-invalid code {
+  font-family: var(--font-mono);
+  word-break: break-all;
+}
+
+.result-invalid__more { color: var(--text-muted); }
 
 .result-empty {
   padding: 20px 14px;
