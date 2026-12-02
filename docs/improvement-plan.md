@@ -39,7 +39,7 @@ Chrome Extension (Manifest V3) tính ngày công và tổng giờ làm việc t�
 
 - ✅ (đã sửa, mục 2.1) Khi có dòng sai định dạng, chỉ hiện "Đã bỏ qua N dòng", không chỉ ra dòng nào.
 - ✅ (một phần, mục 2.5) Dòng `00:00` bị bỏ hẳn khỏi số ngày công (ngày nghỉ/nghỉ phép). Đã có ghi chú trong UI và README; chưa có tùy chọn.
-- Dòng dư bằng 0 hiển thị `+00:00 Dư`.
+- ✅ (đã sửa, mục 1.6) Dòng dư bằng 0 hiển thị `+00:00 Dư`.
 
 ### 2.4. Accessibility
 
