@@ -172,6 +172,11 @@ textarea::placeholder { color: var(--text-muted); font-family: var(--font-body);
   margin-top: 4px;
 }
 
+.textarea-hint__note {
+  display: block;
+  margin-top: 2px;
+}
+
 /* ── Buttons ────────────────────────────────────────────────────────────────── */
 .btn-row {
   display: grid;
@@ -223,7 +228,8 @@ button {
 }
 
 .result-card--visible {
-  max-height: 300px;
+  /* Large enough for 10 wrapped invalid lines plus the summary line */
+  max-height: 1000px;
   opacity: 1;
 }
 
@@ -327,11 +333,13 @@ button {
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transition: opacity .2s, transform .2s;
+  visibility: hidden;
+  transition: opacity .2s, transform .2s, visibility .2s;
   z-index: 999;
 }
 
 .toast--show {
+  visibility: visible;
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
