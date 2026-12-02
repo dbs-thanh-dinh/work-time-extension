@@ -3,7 +3,7 @@
  * Main controller for Work Time Calculator popup UI
  */
 import { parseInput, calculate } from "./utils/calculator.js";
-import { renderResultHtml, renderEmptyHtml, buildResultText } from "./utils/result-view.js";
+import { renderResultHtml, renderEmptyHtml, buildResultText, buildResultSummary } from "./utils/result-view.js";
 import { resolveInitialSource } from "./utils/initial-source.js";
 import { debounce } from "./utils/debounce.js";
 // ── DOM refs ──────────────────────────────────────────────────────────────────
@@ -14,6 +14,7 @@ const btnCalc = document.getElementById("btn-calc");
 const btnClear = document.getElementById("btn-clear");
 const btnPaste = document.getElementById("btn-paste");
 const resultCard = document.getElementById("result-card");
+const resultSummary = document.getElementById("result-summary");
 const toastEl = document.getElementById("toast");
 // ── Toast ─────────────────────────────────────────────────────────────────────
 let toastTimer = null;
@@ -57,6 +58,7 @@ function runCalculation(options = {}) {
         if (silent) {
             resultCard.innerHTML = "";
             resultCard.classList.remove("result-card--visible");
+            resultSummary.textContent = "";
             // Cleared by hand: drop the saved copy too, so it is not restored on next open
             chrome.storage.local.remove(STORAGE_KEY_INPUT);
         }
@@ -70,12 +72,14 @@ function runCalculation(options = {}) {
     if (validLines.length === 0) {
         resultCard.innerHTML = renderEmptyHtml(invalidLines);
         resultCard.classList.add("result-card--visible");
+        resultSummary.textContent = "";
         return;
     }
     const result = calculate(validLines);
     lastResultText = buildResultText(result);
     resultCard.innerHTML = renderResultHtml(result, skippedCount, invalidLines);
     resultCard.classList.add("result-card--visible");
+    resultSummary.textContent = buildResultSummary(result);
     // Save untrimmed so line numbers stay consistent after restore
     saveInput(textarea.value);
     if (!silent)
@@ -128,6 +132,7 @@ function clearAll() {
     textarea.value = "";
     resultCard.innerHTML = "";
     resultCard.classList.remove("result-card--visible");
+    resultSummary.textContent = "";
     setStatus("Đã xóa dữ liệu", "neutral");
     chrome.storage.local.remove(STORAGE_KEY_INPUT);
 }

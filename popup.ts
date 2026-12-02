@@ -4,7 +4,7 @@
  */
 
 import { parseInput, calculate } from "./utils/calculator.js";
-import { renderResultHtml, renderEmptyHtml, buildResultText } from "./utils/result-view.js";
+import { renderResultHtml, renderEmptyHtml, buildResultText, buildResultSummary } from "./utils/result-view.js";
 import { resolveInitialSource } from "./utils/initial-source.js";
 import { debounce } from "./utils/debounce.js";
 
@@ -16,6 +16,7 @@ const btnCalc      = document.getElementById("btn-calc")       as HTMLButtonElem
 const btnClear     = document.getElementById("btn-clear")      as HTMLButtonElement;
 const btnPaste     = document.getElementById("btn-paste")      as HTMLButtonElement;
 const resultCard   = document.getElementById("result-card")    as HTMLDivElement;
+const resultSummary = document.getElementById("result-summary") as HTMLParagraphElement;
 const toastEl      = document.getElementById("toast")          as HTMLDivElement;
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
@@ -66,6 +67,7 @@ function runCalculation(options: { silent?: boolean } = {}) {
     if (silent) {
       resultCard.innerHTML = "";
       resultCard.classList.remove("result-card--visible");
+      resultSummary.textContent = "";
       // Cleared by hand: drop the saved copy too, so it is not restored on next open
       chrome.storage.local.remove(STORAGE_KEY_INPUT);
     } else {
@@ -80,6 +82,7 @@ function runCalculation(options: { silent?: boolean } = {}) {
   if (validLines.length === 0) {
     resultCard.innerHTML = renderEmptyHtml(invalidLines);
     resultCard.classList.add("result-card--visible");
+    resultSummary.textContent = "";
     return;
   }
 
@@ -87,6 +90,7 @@ function runCalculation(options: { silent?: boolean } = {}) {
   lastResultText = buildResultText(result);
   resultCard.innerHTML = renderResultHtml(result, skippedCount, invalidLines);
   resultCard.classList.add("result-card--visible");
+  resultSummary.textContent = buildResultSummary(result);
   // Save untrimmed so line numbers stay consistent after restore
   saveInput(textarea.value);
   if (!silent) showToast("Tính toán thành công ✓", "success");
@@ -139,6 +143,7 @@ function clearAll() {
   textarea.value = "";
   resultCard.innerHTML = "";
   resultCard.classList.remove("result-card--visible");
+  resultSummary.textContent = "";
   setStatus("Đã xóa dữ liệu", "neutral");
   chrome.storage.local.remove(STORAGE_KEY_INPUT);
 }

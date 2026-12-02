@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { calculate } from "../utils/calculator.js";
 import {
+  buildResultSummary,
   buildResultText,
   escapeHtml,
   renderInvalidLinesHtml,
@@ -37,6 +38,26 @@ describe("buildResultText", () => {
 
   it("contains no HTML", () => {
     expect(buildResultText(calculate(["08:00"]))).not.toMatch(/[<>]/);
+  });
+});
+
+describe("buildResultSummary", () => {
+  it("speaks the Dư label, signed difference and work days (overtime)", () => {
+    expect(
+      buildResultSummary(calculate(["08:00", "08:00", "08:00", "08:00", "08:37"])),
+    ).toBe("Dư +00:37, 5 ngày công");
+  });
+
+  it("speaks the Thiếu label with a minus sign for shortfall", () => {
+    expect(buildResultSummary(calculate(["07:00"]))).toBe("Thiếu -01:00, 1 ngày công");
+  });
+
+  it("speaks the neutral label and 00:00 when the total exactly matches", () => {
+    expect(buildResultSummary(calculate(["08:00"]))).toBe("Đúng giờ 00:00, 1 ngày công");
+  });
+
+  it("contains no HTML", () => {
+    expect(buildResultSummary(calculate(["08:00"]))).not.toMatch(/[<>]/);
   });
 });
 
@@ -121,7 +142,7 @@ describe("renderResultHtml", () => {
     expect(html).toContain('result-item__value result-item__value--muted">40:00</span>');
     expect(html).toContain("diff--over");
     expect(html).toContain(">Dư</span>");
-    expect(html).toContain('result-item__value">+00:37</span>');
+    expect(html).toContain('result-hero__value">+00:37</span>');
     expect(html).not.toContain("diff--under");
   });
 
@@ -130,14 +151,14 @@ describe("renderResultHtml", () => {
 
     expect(html).toContain("diff--under");
     expect(html).toContain(">Thiếu</span>");
-    expect(html).toContain('result-item__value">-01:00</span>');
+    expect(html).toContain('result-hero__value">-01:00</span>');
     expect(html).not.toContain("diff--over");
   });
 
   it("shows zero difference as 00:00 with a neutral label (no Dư/Thiếu)", () => {
     const html = renderResultHtml(calculate(["08:00"]), 0);
 
-    expect(html).toContain('result-item__value">00:00</span>');
+    expect(html).toContain('result-hero__value">00:00</span>');
     expect(html).toContain(">Đúng giờ</span>");
     expect(html).toContain("diff--neutral");
     expect(html).not.toContain("diff--over");
@@ -172,6 +193,52 @@ describe("renderResultHtml", () => {
     const html = renderResultHtml(calculate(["08:00"]), 0);
 
     expect(html).not.toContain("result-invalid");
+  });
+
+  it("puts the Dư/Thiếu hero on the same element as its diff class", () => {
+    const over = renderResultHtml(calculate(["08:00", "08:30"]), 0);
+    const under = renderResultHtml(calculate(["07:00"]), 0);
+
+    expect(over).toMatch(/<div class="result-hero diff--over">/);
+    expect(under).toMatch(/<div class="result-hero diff--under">/);
+  });
+
+  it("renders the hero with the neutral class when the difference is zero", () => {
+    const html = renderResultHtml(calculate(["08:00"]), 0);
+
+    expect(html).toMatch(/<div class="result-hero diff--neutral">/);
+  });
+
+  it("renders exactly three supporting figures, with no duplicate diff item", () => {
+    const html = renderResultHtml(calculate(["08:00"]), 0);
+    const items = html.match(/class="result-item"/g) ?? [];
+
+    expect(items).toHaveLength(3);
+    expect(html).not.toContain("result-item--highlight");
+  });
+
+  it("places the copy button in the header, before the hero and grid", () => {
+    const html = renderResultHtml(calculate(["08:00"]), 0);
+    const copyAt = html.indexOf('class="result-copy"');
+    const heroAt = html.indexOf('class="result-hero');
+    const gridAt = html.indexOf('class="result-grid"');
+
+    expect(copyAt).toBeGreaterThan(-1);
+    expect(copyAt).toBeLessThan(heroAt);
+    expect(heroAt).toBeLessThan(gridAt);
+  });
+
+  it("gives the copy button an accessible name, since it has no visible text", () => {
+    const html = renderResultHtml(calculate(["08:00"]), 0);
+
+    expect(html).toContain('aria-label="Sao chép kết quả"');
+  });
+
+  it("uses inline SVG instead of emoji for the copy button", () => {
+    const html = renderResultHtml(calculate(["08:00"]), 0);
+
+    expect(html).toContain("<svg");
+    expect(html).not.toContain("📄");
   });
 });
 
