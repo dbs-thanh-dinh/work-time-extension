@@ -7,5 +7,6 @@ Mỗi tháng một file `docs/notes/<YYYY-MM>.md`. Khi tạo file tháng mới, 
 ## Danh sách
 
 - [2026-11](notes/2026-11.md) — Thêm vitest, tách logic popup ra hàm thuần để test
+- [2026-12](notes/2026-12.md) — Nút sao chép kết quả (2.4)
 
 <!-- Thêm dòng theo mẫu: - [YYYY-MM](notes/YYYY-MM.md) — tóm tắt ngắn -->
