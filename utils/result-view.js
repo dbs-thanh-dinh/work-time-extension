@@ -36,14 +36,30 @@ export function renderInvalidLinesHtml(invalidLines) {
     }
     return `<ul class="result-invalid">${items.join("")}</ul>`;
 }
+/** Shared by the card and the copied text so both always show the same difference */
+function getDiffDisplay(result) {
+    const sign = result.isOvertime ? "+" : "-";
+    return {
+        label: result.isOvertime ? "Dư" : "Thiếu",
+        value: `${sign}${formatMinutes(Math.abs(result.diffMinutes))}`,
+        cssClass: result.isOvertime ? "diff--over" : "diff--under",
+    };
+}
+/** Plain-text summary for the copy button (no HTML) */
+export function buildResultText(result) {
+    const diff = getDiffDisplay(result);
+    return [
+        `Ngày công: ${result.workDays}`,
+        `Tổng giờ: ${formatMinutes(result.totalMinutes)}`,
+        `Giờ chuẩn: ${formatMinutes(result.requiredMinutes)}`,
+        `${diff.label}: ${diff.value}`,
+    ].join("\n");
+}
 /** Render the result grid shown after a successful calculation */
 export function renderResultHtml(result, skippedCount, invalidLines = []) {
     const totalFormatted = formatMinutes(result.totalMinutes);
     const requiredFormatted = formatMinutes(result.requiredMinutes);
-    const diffFormatted = formatMinutes(Math.abs(result.diffMinutes));
-    const diffSign = result.isOvertime ? "+" : "-";
-    const diffLabel = result.isOvertime ? "Dư" : "Thiếu";
-    const diffClass = result.isOvertime ? "diff--over" : "diff--under";
+    const diff = getDiffDisplay(result);
     return `
     <div class="result-grid">
       <div class="result-item">
@@ -58,13 +74,14 @@ export function renderResultHtml(result, skippedCount, invalidLines = []) {
         <span class="result-item__label">Giờ chuẩn</span>
         <span class="result-item__value result-item__value--muted">${requiredFormatted}</span>
       </div>
-      <div class="result-item result-item--highlight ${diffClass}">
-        <span class="result-item__label">${diffLabel}</span>
-        <span class="result-item__value">${diffSign}${diffFormatted}</span>
+      <div class="result-item result-item--highlight ${diff.cssClass}">
+        <span class="result-item__label">${diff.label}</span>
+        <span class="result-item__value">${diff.value}</span>
       </div>
     </div>
     ${skippedCount > 0 ? `<p class="result-skipped">Đã bỏ qua ${skippedCount} dòng (không hợp lệ hoặc 00:00)</p>` : ""}
     ${renderInvalidLinesHtml(invalidLines)}
+    <button type="button" class="result-copy">📄 Sao chép kết quả</button>
   `;
 }
 /** Render the message shown when no valid HH:mm line is found */

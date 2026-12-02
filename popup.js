@@ -3,7 +3,7 @@
  * Main controller for Work Time Calculator popup UI
  */
 import { parseInput, calculate } from "./utils/calculator.js";
-import { renderResultHtml, renderEmptyHtml } from "./utils/result-view.js";
+import { renderResultHtml, renderEmptyHtml, buildResultText } from "./utils/result-view.js";
 import { resolveInitialSource } from "./utils/initial-source.js";
 // ── DOM refs ──────────────────────────────────────────────────────────────────
 const statusBanner = document.getElementById("status-banner");
@@ -43,6 +43,8 @@ function loadSavedInput() {
     });
 }
 // ── Calculate & render ────────────────────────────────────────────────────────
+/** Plain-text summary of the last successful result, used by the copy button */
+let lastResultText = "";
 function runCalculation() {
     const raw = textarea.value.trim();
     if (!raw) {
@@ -57,6 +59,7 @@ function runCalculation() {
         return;
     }
     const result = calculate(validLines);
+    lastResultText = buildResultText(result);
     resultCard.innerHTML = renderResultHtml(result, skippedCount, invalidLines);
     resultCard.classList.add("result-card--visible");
     // Save untrimmed so line numbers stay consistent after restore
@@ -87,6 +90,18 @@ function autoCalcIfValid(text) {
     const { validLines } = parseInput(text);
     if (validLines.length > 0) {
         runCalculation();
+    }
+}
+// ── Copy result ───────────────────────────────────────────────────────────────
+async function copyResult() {
+    if (!lastResultText)
+        return;
+    try {
+        await navigator.clipboard.writeText(lastResultText);
+        showToast("Đã sao chép kết quả ✓", "success");
+    }
+    catch {
+        showToast("Không sao chép được", "error");
     }
 }
 // ── Clear ─────────────────────────────────────────────────────────────────────
@@ -121,6 +136,12 @@ async function init() {
 btnCalc.addEventListener("click", runCalculation);
 btnClear.addEventListener("click", clearAll);
 btnPaste.addEventListener("click", pasteFromClipboard);
+// The card's content is re-rendered on every calculation, so listen on the container
+resultCard.addEventListener("click", (e) => {
+    if (e.target instanceof Element && e.target.closest(".result-copy")) {
+        copyResult();
+    }
+});
 textarea.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         runCalculation();

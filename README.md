@@ -15,6 +15,7 @@
 - ✅ Lưu dữ liệu lần cuối
 - ✅ Dark mode tự động theo Chrome theme
 - ✅ Ctrl+Enter để tính nhanh
+- ✅ Nút "Sao chép kết quả" để dán vào email/báo cáo
 - ✅ Báo số thứ tự các dòng không hợp lệ (hiển thị tối đa 10 dòng, phần còn lại gộp thành "và N dòng khác")
 
 ## Định dạng dữ liệu

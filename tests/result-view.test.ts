@@ -1,11 +1,36 @@
 import { describe, it, expect } from "vitest";
 import { calculate } from "../utils/calculator.js";
 import {
+  buildResultText,
   escapeHtml,
   renderInvalidLinesHtml,
   renderResultHtml,
   renderEmptyHtml,
 } from "../utils/result-view.js";
+
+describe("buildResultText", () => {
+  it("builds a plain-text summary matching the card labels (overtime)", () => {
+    const text = buildResultText(
+      calculate(["08:00", "08:00", "08:00", "08:00", "08:37"]),
+    );
+
+    expect(text).toBe(
+      "Ngày công: 5\nTổng giờ: 40:37\nGiờ chuẩn: 40:00\nDư: +00:37",
+    );
+  });
+
+  it("uses the Thiếu label with a minus sign for shortfall", () => {
+    const text = buildResultText(calculate(["07:00"]));
+
+    expect(text).toBe(
+      "Ngày công: 1\nTổng giờ: 07:00\nGiờ chuẩn: 08:00\nThiếu: -01:00",
+    );
+  });
+
+  it("contains no HTML", () => {
+    expect(buildResultText(calculate(["08:00"]))).not.toMatch(/[<>]/);
+  });
+});
 
 describe("escapeHtml", () => {
   it("escapes all HTML special characters", () => {
@@ -122,6 +147,12 @@ describe("renderResultHtml", () => {
     ]);
 
     expect(html).toContain("Dòng 2: <code>8.5</code>");
+  });
+
+  it("renders a copy button inside the result card", () => {
+    const html = renderResultHtml(calculate(["08:00"]), 0);
+
+    expect(html).toContain('class="result-copy"');
   });
 
   it("does not render an invalid-lines list when none are provided", () => {

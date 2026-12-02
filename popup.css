@@ -301,6 +301,15 @@ button {
 
 .result-invalid__more { color: var(--text-muted); }
 
+.result-copy {
+  width: calc(100% - 28px);
+  margin: 10px 14px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border);
+}
+.result-copy:hover { background: var(--bg); color: var(--text-primary); border-color: var(--text-muted); }
+
 .result-empty {
   padding: 20px 14px;
   text-align: center;
