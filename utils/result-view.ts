@@ -52,6 +52,11 @@ interface IDiffDisplay {
 
 /** Shared by the card and the copied text so both always show the same difference */
 function getDiffDisplay(result: ICalcResult): IDiffDisplay {
+  // Exact match: neither surplus nor shortfall, so no Dư/Thiếu label
+  if (result.diffMinutes === 0) {
+    return { label: "Đúng giờ", value: "00:00", cssClass: "diff--neutral" };
+  }
+
   const sign = result.isOvertime ? "+" : "-";
   return {
     label: result.isOvertime ? "Dư" : "Thiếu",
