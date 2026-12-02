@@ -13,6 +13,7 @@ export default tseslint.config(
       "utils/calculator.js",
       "utils/result-view.js",
       "utils/initial-source.js",
+      "utils/debounce.js",
     ],
   },
   eslint.configs.recommended,

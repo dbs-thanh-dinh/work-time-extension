@@ -6,6 +6,7 @@
 import { parseInput, calculate } from "./utils/calculator.js";
 import { renderResultHtml, renderEmptyHtml, buildResultText } from "./utils/result-view.js";
 import { resolveInitialSource } from "./utils/initial-source.js";
+import { debounce } from "./utils/debounce.js";
 
 // ── DOM refs ──────────────────────────────────────────────────────────────────
 const statusBanner = document.getElementById("status-banner") as HTMLDivElement;
@@ -54,10 +55,22 @@ function loadSavedInput(): Promise<string> {
 /** Plain-text summary of the last successful result, used by the copy button */
 let lastResultText = "";
 
-function runCalculation() {
+/**
+ * silent: used by live calculation while typing. No toasts, and empty input
+ * just clears the card instead of complaining.
+ */
+function runCalculation(options: { silent?: boolean } = {}) {
+  const { silent = false } = options;
   const raw = textarea.value.trim();
   if (!raw) {
-    showToast("Chưa có dữ liệu để tính!", "error");
+    if (silent) {
+      resultCard.innerHTML = "";
+      resultCard.classList.remove("result-card--visible");
+      // Cleared by hand: drop the saved copy too, so it is not restored on next open
+      chrome.storage.local.remove(STORAGE_KEY_INPUT);
+    } else {
+      showToast("Chưa có dữ liệu để tính!", "error");
+    }
     return;
   }
 
@@ -76,7 +89,7 @@ function runCalculation() {
   resultCard.classList.add("result-card--visible");
   // Save untrimmed so line numbers stay consistent after restore
   saveInput(textarea.value);
-  showToast("Tính toán thành công ✓", "success");
+  if (!silent) showToast("Tính toán thành công ✓", "success");
 }
 
 // ── Clipboard ─────────────────────────────────────────────────────────────────
@@ -104,6 +117,9 @@ function autoCalcIfValid(text: string) {
   const { validLines } = parseInput(text);
   if (validLines.length > 0) {
     runCalculation();
+  } else {
+    // Show the invalid-line report instead of leaving a stale card on screen
+    runCalculation({ silent: true });
   }
 }
 
@@ -150,7 +166,11 @@ async function init() {
 }
 
 // ── Event listeners ───────────────────────────────────────────────────────────
-btnCalc.addEventListener("click", runCalculation);
+btnCalc.addEventListener("click", () => runCalculation());
+
+// Live calculation: wait until typing pauses so partial values are not reported as errors mid-word
+const autoCalculate = debounce(() => runCalculation({ silent: true }), 300);
+textarea.addEventListener("input", () => autoCalculate());
 btnClear.addEventListener("click", clearAll);
 btnPaste.addEventListener("click", pasteFromClipboard);
 
