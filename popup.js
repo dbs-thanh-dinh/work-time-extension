@@ -57,6 +57,8 @@ function runCalculation(options = {}) {
         if (silent) {
             resultCard.innerHTML = "";
             resultCard.classList.remove("result-card--visible");
+            // Cleared by hand: drop the saved copy too, so it is not restored on next open
+            chrome.storage.local.remove(STORAGE_KEY_INPUT);
         }
         else {
             showToast("Chưa có dữ liệu để tính!", "error");
@@ -103,6 +105,10 @@ function autoCalcIfValid(text) {
     const { validLines } = parseInput(text);
     if (validLines.length > 0) {
         runCalculation();
+    }
+    else {
+        // Show the invalid-line report instead of leaving a stale card on screen
+        runCalculation({ silent: true });
     }
 }
 // ── Copy result ───────────────────────────────────────────────────────────────
