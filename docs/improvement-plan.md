@@ -68,7 +68,7 @@ Chrome Extension (Manifest V3) tính ngày công và tổng giờ làm việc t�
 - [x] **2.1** Báo lỗi theo dòng: "Dòng 3: `8:7x`" trong thẻ kết quả (không tô đỏ textarea, đã quyết định). Cần kiểm tra tay.
 - [ ] **2.2** Tính toán theo thời gian thực khi gõ/paste (debounce ~300ms). Có thể bỏ nút "Tính toán", giữ Ctrl+Enter.
 - [x] **2.3** Thêm `aria-label` cho nút icon, `aria-live="polite"` cho kết quả và toast. (Cần kiểm tra tay với screen reader.)
-- [x] **2.4** Nút "Sao chép kết quả" để dán vào email/báo cáo. Code xong, nội dung lấy từ `buildResultText`. Chờ kiểm tra tay: Chrome có cho `writeText` trong popup mà không cần quyền `clipboardWrite` (xem `docs/notes/2026-12.md`).
+- [x] **2.4** Nút "Sao chép kết quả" để dán vào email/báo cáo. Nội dung lấy từ `buildResultText`. Đã kiểm tra tay trong Chrome: nội dung đúng, không cần quyền `clipboardWrite` (xem `docs/notes/2026-12.md`).
 - [x] **2.5** Làm rõ quy tắc `00:00`: thêm ghi chú trong UI và README. (Chưa làm: tùy chọn "tính 00:00 là ngày công".)
 
 ### Giai đoạn 3 — Tính năng
