@@ -61,7 +61,7 @@ Chrome Extension (Manifest V3) tính ngày công và tổng giờ làm việc t�
 - [x] **1.3** Thêm ESLint + script `lint`, `typecheck`, `test`. Đảm bảo khớp quy trình trong `CLAUDE.md`.
 - [x] **1.4** Đổi `clean` sang script cross-platform (ví dụ `rimraf` hoặc `node -e`).
 - [x] **1.5** Đổi tên interface theo quy ước `I` prefix.
-- [ ] **1.6** Sửa hiển thị dư = 0 (`+00:00` → `00:00`, không có nhãn Dư/Thiếu).
+- [x] **1.6** Sửa hiển thị dư = 0: hiện `00:00` với nhãn trung tính "Đúng giờ" (xem `docs/notes/2026-12.md`).
 
 ### Giai đoạn 2 — Cải thiện UX
 
