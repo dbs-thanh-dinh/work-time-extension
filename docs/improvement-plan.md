@@ -39,7 +39,7 @@ Chrome Extension (Manifest V3) tính ngày công và tổng giờ làm việc t�
 
 - ✅ (đã sửa, mục 2.1) Khi có dòng sai định dạng, chỉ hiện "Đã bỏ qua N dòng", không chỉ ra dòng nào.
 - ✅ (một phần, mục 2.5) Dòng `00:00` bị bỏ hẳn khỏi số ngày công (ngày nghỉ/nghỉ phép). Đã có ghi chú trong UI và README; chưa có tùy chọn.
-- Dòng dư bằng 0 hiển thị `+00:00 Dư`.
+- ✅ (đã sửa, mục 1.6) Dòng dư bằng 0 hiển thị `+00:00 Dư`.
 
 ### 2.4. Accessibility
 
@@ -61,7 +61,7 @@ Chrome Extension (Manifest V3) tính ngày công và tổng giờ làm việc t�
 - [x] **1.3** Thêm ESLint + script `lint`, `typecheck`, `test`. Đảm bảo khớp quy trình trong `CLAUDE.md`.
 - [x] **1.4** Đổi `clean` sang script cross-platform (ví dụ `rimraf` hoặc `node -e`).
 - [x] **1.5** Đổi tên interface theo quy ước `I` prefix.
-- [ ] **1.6** Sửa hiển thị dư = 0 (`+00:00` → `00:00`, không có nhãn Dư/Thiếu).
+- [x] **1.6** Sửa hiển thị dư = 0: hiện `00:00` với nhãn trung tính "Đúng giờ" (xem `docs/notes/2026-12.md`).
 
 ### Giai đoạn 2 — Cải thiện UX
 

@@ -27,6 +27,14 @@ describe("buildResultText", () => {
     );
   });
 
+  it("uses the neutral label and 00:00 when the total exactly matches", () => {
+    const text = buildResultText(calculate(["08:00"]));
+
+    expect(text).toBe(
+      "Ngày công: 1\nTổng giờ: 08:00\nGiờ chuẩn: 08:00\nĐúng giờ: 00:00",
+    );
+  });
+
   it("contains no HTML", () => {
     expect(buildResultText(calculate(["08:00"]))).not.toMatch(/[<>]/);
   });
@@ -126,11 +134,16 @@ describe("renderResultHtml", () => {
     expect(html).not.toContain("diff--over");
   });
 
-  it("shows zero difference as overtime (current behavior, see improvement-plan 1.6)", () => {
+  it("shows zero difference as 00:00 with a neutral label (no Dư/Thiếu)", () => {
     const html = renderResultHtml(calculate(["08:00"]), 0);
 
-    expect(html).toContain("diff--over");
-    expect(html).toContain('result-item__value">+00:00</span>');
+    expect(html).toContain('result-item__value">00:00</span>');
+    expect(html).toContain(">Đúng giờ</span>");
+    expect(html).toContain("diff--neutral");
+    expect(html).not.toContain("diff--over");
+    expect(html).not.toContain("diff--under");
+    expect(html).not.toContain(">Dư</span>");
+    expect(html).not.toContain(">Thiếu</span>");
   });
 
   it("shows the skipped-lines notice only when skippedCount > 0", () => {
