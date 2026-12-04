@@ -14,6 +14,8 @@ export default tseslint.config(
       "utils/result-view.js",
       "utils/initial-source.js",
       "utils/debounce.js",
+      "utils/share-result.js",
+      "vendor/**",
     ],
   },
   eslint.configs.recommended,

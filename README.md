@@ -16,6 +16,7 @@
 - ✅ Dark mode tự động theo Chrome theme
 - ✅ Ctrl+Enter để tính lại ngay (không cần chờ)
 - ✅ Nút "Sao chép kết quả" để dán vào email/báo cáo
+- ✅ Nút "Chia sẻ ảnh kết quả": chụp thẻ kết quả thành ảnh PNG, ghi vào clipboard (nếu trình duyệt từ chối thì tải file `ket-qua-YYYY-MM-DD.png`)
 - ✅ Báo số thứ tự các dòng không hợp lệ (hiển thị tối đa 10 dòng, phần còn lại gộp thành "và N dòng khác")
 - ✅ Hỗ trợ trình đọc màn hình: tóm tắt kết quả được đọc sau mỗi lần tính
 
@@ -91,9 +92,13 @@ work-time-extension/
 ├── popup.html             # UI popup
 ├── popup.ts / .js         # Controller (DOM, clipboard, storage)
 ├── popup.css              # Styles (dark mode included)
+├── vendor/
+│   ├── html-to-image.js   # html-to-image v1.11.13 (MIT), chụp thẻ kết quả thành ảnh
+│   └── html-to-image.LICENSE
 ├── utils/
 │   ├── calculator.ts      # Logic parse & tính toán (hàm thuần)
 │   ├── result-view.ts     # Tạo HTML và văn bản sao chép của thẻ kết quả (hàm thuần)
+│   ├── share-result.ts    # Tên file ảnh, tùy chọn chụp ảnh (hàm thuần)
 │   ├── initial-source.ts  # Chọn nguồn dữ liệu khi mở popup
 │   ├── debounce.ts        # Trì hoãn tính toán khi đang gõ (hàm thuần)
 │   └── *.js               # Compiled
@@ -118,10 +123,10 @@ work-time-extension/
 
 ## Ví dụ kết quả
 
-Thẻ kết quả hiển thị theo thứ tự: tiêu đề và nút sao chép, Dư/Thiếu, rồi ba số liệu.
+Thẻ kết quả hiển thị theo thứ tự: tiêu đề và hai nút (sao chép, chia sẻ ảnh), Dư/Thiếu, rồi ba số liệu.
 
 ```
-Kết quả                                  [sao chép]
+Kết quả                          [sao chép] [ảnh]
 Dư
 +00:37
 Ngày công   Tổng giờ    Giờ chuẩn

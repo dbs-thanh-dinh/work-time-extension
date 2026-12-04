@@ -78,6 +78,7 @@ export function buildResultText(result: ICalcResult): string {
 
 /** Inline SVG icons: emoji render differently across OS, so they are not used here */
 const ICON_COPY = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+const ICON_IMAGE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`;
 const ICON_WARNING = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
 
 /** Short spoken summary for the screen-reader live region, e.g. "Dư +00:37, 5 ngày công" */
@@ -87,7 +88,7 @@ export function buildResultSummary(result: ICalcResult): string {
 }
 
 /**
- * Render the result card: header with copy button, the Dư/Thiếu hero,
+ * Render the result card: header with copy and share-image buttons, the Dư/Thiếu hero,
  * then the three supporting figures. The card itself is not a live region;
  * the summary from buildResultSummary is announced separately.
  */
@@ -103,7 +104,10 @@ export function renderResultHtml(
   return `
     <div class="result-head">
       <span class="result-head__title">Kết quả</span>
-      <button type="button" class="result-copy" aria-label="Sao chép kết quả" title="Sao chép kết quả">${ICON_COPY}</button>
+      <div class="result-head__actions">
+        <button type="button" class="result-action result-copy" aria-label="Sao chép kết quả" title="Sao chép kết quả">${ICON_COPY}</button>
+        <button type="button" class="result-action result-share" aria-label="Chia sẻ ảnh kết quả" title="Chia sẻ ảnh kết quả">${ICON_IMAGE}</button>
+      </div>
     </div>
     <div class="result-hero ${diff.cssClass}">
       <span class="result-hero__label">${diff.label}</span>

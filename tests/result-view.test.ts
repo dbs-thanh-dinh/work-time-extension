@@ -186,7 +186,26 @@ describe("renderResultHtml", () => {
   it("renders a copy button inside the result card", () => {
     const html = renderResultHtml(calculate(["08:00"]), 0);
 
-    expect(html).toContain('class="result-copy"');
+    expect(html).toContain('class="result-action result-copy"');
+  });
+
+  it("renders a share-image button next to the copy button", () => {
+    const html = renderResultHtml(calculate(["08:00"]), 0);
+
+    expect(html).toContain('class="result-action result-share"');
+    expect(html).toContain('aria-label="Chia sẻ ảnh kết quả"');
+    expect(html.indexOf('class="result-action result-copy"')).toBeLessThan(
+      html.indexOf('class="result-action result-share"'),
+    );
+  });
+
+  it("groups both header buttons in one actions container", () => {
+    const html = renderResultHtml(calculate(["08:00"]), 0);
+    const actionsAt = html.indexOf('class="result-head__actions"');
+
+    expect(actionsAt).toBeGreaterThan(-1);
+    expect(actionsAt).toBeLessThan(html.indexOf('class="result-action result-copy"'));
+    expect(actionsAt).toBeLessThan(html.indexOf('class="result-action result-share"'));
   });
 
   it("does not render an invalid-lines list when none are provided", () => {
@@ -219,7 +238,7 @@ describe("renderResultHtml", () => {
 
   it("places the copy button in the header, before the hero and grid", () => {
     const html = renderResultHtml(calculate(["08:00"]), 0);
-    const copyAt = html.indexOf('class="result-copy"');
+    const copyAt = html.indexOf('class="result-action result-copy"');
     const heroAt = html.indexOf('class="result-hero');
     const gridAt = html.indexOf('class="result-grid"');
 
