@@ -5,7 +5,7 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "clean": "node -e \"const fs=require('fs');for(const f of ['popup.js','utils/calculator.js','utils/result-view.js','utils/initial-source.js','utils/debounce.js'])fs.rmSync(f,{force:true})\"",
+    "clean": "node -e \"const fs=require('fs');for(const f of ['popup.js','utils/calculator.js','utils/result-view.js','utils/initial-source.js','utils/debounce.js','utils/share-result.js'])fs.rmSync(f,{force:true})\"",
     "typecheck": "tsc --noEmit -p tsconfig.test.json",
     "test": "tsc && vitest run",
     "lint": "eslint ."

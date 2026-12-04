@@ -6,6 +6,7 @@ import { parseInput, calculate } from "./utils/calculator.js";
 import { renderResultHtml, renderEmptyHtml, buildResultText, buildResultSummary } from "./utils/result-view.js";
 import { resolveInitialSource } from "./utils/initial-source.js";
 import { debounce } from "./utils/debounce.js";
+import { buildCaptureOptions, buildResultImageFileName } from "./utils/share-result.js";
 // ── DOM refs ──────────────────────────────────────────────────────────────────
 const statusBanner = document.getElementById("status-banner");
 const statusText = document.getElementById("status-text");
@@ -127,6 +128,64 @@ async function copyResult() {
         showToast("Không sao chép được", "error");
     }
 }
+// ── Share result as image ─────────────────────────────────────────────────────
+/** Starts the capture; the returned promise is handed to the clipboard before it resolves */
+function captureResultBlob() {
+    const htmlToImage = window.htmlToImage;
+    if (!htmlToImage)
+        return Promise.reject(new Error("html-to-image chưa được tải"));
+    // Use the card's own background so dark mode is captured correctly
+    const backgroundColor = getComputedStyle(resultCard).backgroundColor;
+    const options = buildCaptureOptions(window.devicePixelRatio || 1, backgroundColor);
+    return htmlToImage.toBlob(resultCard, options).then((blob) => {
+        if (!blob)
+            throw new Error("Không tạo được ảnh");
+        return blob;
+    });
+}
+function downloadBlob(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    link.click();
+    // Revoke after the download has been handed to the browser
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+let isSharing = false;
+async function shareResultImage() {
+    if (!lastResultText || isSharing)
+        return;
+    isSharing = true;
+    // Move focus to the result card so the captured area is the one announced
+    resultCard.focus();
+    try {
+        // Pass the capture promise straight into ClipboardItem, inside the click gesture.
+        // Font embedding can take a while, and awaiting it first could lose user activation.
+        const blobPromise = captureResultBlob();
+        try {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blobPromise })]);
+            showToast("Đã sao chép ảnh kết quả ✓", "success");
+        }
+        catch {
+            // Clipboard write failed: if the capture itself failed, report that instead
+            let blob;
+            try {
+                blob = await blobPromise;
+            }
+            catch {
+                showToast("Không chụp được ảnh kết quả", "error");
+                return;
+            }
+            // Clipboard refuses images: save the file instead of losing the capture
+            downloadBlob(blob, buildResultImageFileName(new Date()));
+            showToast("Không ghi được clipboard, đã tải file ảnh", "info");
+        }
+    }
+    finally {
+        isSharing = false;
+    }
+}
 // ── Clear ─────────────────────────────────────────────────────────────────────
 function clearAll() {
     textarea.value = "";
@@ -165,8 +224,13 @@ btnClear.addEventListener("click", clearAll);
 btnPaste.addEventListener("click", pasteFromClipboard);
 // The card's content is re-rendered on every calculation, so listen on the container
 resultCard.addEventListener("click", (e) => {
-    if (e.target instanceof Element && e.target.closest(".result-copy")) {
+    if (!(e.target instanceof Element))
+        return;
+    if (e.target.closest(".result-copy")) {
         copyResult();
+    }
+    else if (e.target.closest(".result-share")) {
+        shareResultImage();
     }
 });
 textarea.addEventListener("keydown", (e) => {

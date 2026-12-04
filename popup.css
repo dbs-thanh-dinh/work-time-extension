@@ -357,8 +357,13 @@ button:focus-visible {
 
 .result-invalid__more { color: var(--text-muted); }
 
-/* Icon-only copy button in the card header, so it does not compete with the figures */
-.result-copy {
+.result-head__actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* Icon-only header buttons (copy, share image), so they do not compete with the figures */
+.result-action {
   width: 28px;
   height: 28px;
   padding: 0;
@@ -366,8 +371,8 @@ button:focus-visible {
   color: var(--text-secondary);
   border: 1.5px solid var(--border);
 }
-.result-copy:hover { background: var(--bg); color: var(--text-primary); border-color: var(--text-muted); }
-.result-copy:active { transform: scale(.95); }
+.result-action:hover { background: var(--bg); color: var(--text-primary); border-color: var(--text-muted); }
+.result-action:active { transform: scale(.95); }
 
 .result-empty {
   padding: 20px 14px;
@@ -424,5 +429,5 @@ button:focus-visible {
   }
   .btn-secondary:active,
   .btn-ghost:active,
-  .result-copy:active { transform: none; }
+  .result-action:active { transform: none; }
 }
