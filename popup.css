@@ -14,8 +14,8 @@
   --over:        #27ae60;
   --under:       #e74c3c;
   --text-primary:   #1a1a2e;
-  --text-secondary: #666873;
-  --text-muted:     #999ba5;
+  --text-secondary: #4a4d58;
+  --text-muted:     #6b6e78; /* ~4.6:1 on --bg, meets WCAG AA for small text */
   --border:      #e2e0db;
   --shadow-sm:   0 1px 3px rgba(0,0,0,.08);
   --shadow-md:   0 4px 16px rgba(0,0,0,.1);
@@ -36,8 +36,8 @@
     --over:        #2ecc71;
     --under:       #ff6b6b;
     --text-primary:   #e8e6e0;
-    --text-secondary: #9b99a6;
-    --text-muted:     #5c5b66;
+    --text-secondary: #b4b2be;
+    --text-muted:     #8a8996; /* ~4.9:1 on --bg-card */
     --border:      #2a2a35;
     --shadow-sm:   0 1px 3px rgba(0,0,0,.3);
     --shadow-md:   0 4px 16px rgba(0,0,0,.4);
@@ -83,8 +83,8 @@ body {
 }
 
 .header__sub {
-  font-size: 10px;
-  color: rgba(255,255,255,.4);
+  font-size: 11px;
+  color: rgba(255,255,255,.72);
   margin-top: 1px;
 }
 
@@ -167,7 +167,7 @@ textarea:focus {
 textarea::placeholder { color: var(--text-muted); font-family: var(--font-body); }
 
 .textarea-hint {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
   margin-top: 4px;
 }
@@ -200,12 +200,14 @@ button {
   white-space: nowrap;
 }
 
-.btn-primary {
-  background: var(--accent);
-  color: #fff;
+/* Calculate is now a fallback: live calculation runs on input, so it is secondary */
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border);
 }
-.btn-primary:hover  { background: #d44a2c; transform: translateY(-1px); box-shadow: var(--shadow-md); }
-.btn-primary:active { transform: translateY(0); }
+.btn-secondary:hover  { border-color: var(--text-muted); box-shadow: var(--shadow-sm); }
+.btn-secondary:active { transform: scale(.98); }
 
 .btn-ghost {
   background: transparent;
@@ -215,6 +217,22 @@ button {
 }
 .btn-ghost:hover  { background: var(--bg-card); color: var(--text-primary); border-color: var(--text-muted); }
 .btn-ghost:active { transform: scale(.97); }
+
+/* textarea keeps its own :focus style; Chrome matches :focus-visible on it even after a mouse click */
+button:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+/* Read by screen readers only */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 
 /* ── Result Card ────────────────────────────────────────────────────────────── */
 .result-card {
@@ -233,51 +251,89 @@ button {
   opacity: 1;
 }
 
+/* Header: title on the left, small copy button on the right */
+.result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 0 14px;
+}
+
+.result-head__title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Dư/Thiếu summary: the answer the user came for, so it is the largest figure */
+.result-hero {
+  padding: 8px 14px 14px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.result-hero__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.result-hero__value {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.diff--over    .result-hero__value { color: var(--over); }
+.diff--under   .result-hero__value { color: var(--under); }
+.diff--neutral .result-hero__value { color: var(--text-primary); }
+
+/* Three equal columns; dividers come from the item siblings, not nth-child hacks */
 .result-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
+  grid-template-columns: repeat(3, 1fr);
 }
 
 .result-item {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border);
+  padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 3px;
+  min-width: 0;
 }
-.result-item:nth-child(odd) { border-right: 1px solid var(--border); }
-.result-item:nth-last-child(-n+2):not(.result-skipped ~ *) { border-bottom: none; }
+.result-item + .result-item { border-left: 1px solid var(--border); }
 
 .result-item__label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .result-item__value {
   font-family: var(--font-mono);
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text-primary);
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .result-item__value--muted {
   color: var(--text-secondary);
-  font-size: 17px;
 }
-
-.result-item--highlight .result-item__value { font-size: 22px; }
-
-.diff--over  .result-item__value { color: var(--over); }
-.diff--under .result-item__value { color: var(--under); }
 
 .result-skipped {
   padding: 7px 14px;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
   border-top: 1px solid var(--border);
   background: var(--bg);
@@ -301,28 +357,31 @@ button {
 
 .result-invalid__more { color: var(--text-muted); }
 
+/* Icon-only copy button in the card header, so it does not compete with the figures */
 .result-copy {
-  width: calc(100% - 28px);
-  margin: 10px 14px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   background: transparent;
   color: var(--text-secondary);
   border: 1.5px solid var(--border);
 }
 .result-copy:hover { background: var(--bg); color: var(--text-primary); border-color: var(--text-muted); }
+.result-copy:active { transform: scale(.95); }
 
 .result-empty {
   padding: 20px 14px;
   text-align: center;
   color: var(--text-secondary);
 }
-.result-empty__icon { font-size: 24px; display: block; margin-bottom: 6px; }
+.result-empty__icon { display: flex; justify-content: center; margin-bottom: 6px; color: var(--under); }
 .result-empty__hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
 
 /* ── Footer ─────────────────────────────────────────────────────────────────── */
 .footer {
   padding: 8px 14px 10px;
   text-align: center;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-muted);
   border-top: 1px solid var(--border);
 }
@@ -356,3 +415,14 @@ button {
 .toast--success { background: var(--over); color: #fff; }
 .toast--error   { background: var(--under); color: #fff; }
 .toast--info    { background: var(--text-primary); }
+
+/* ── Motion preference ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .btn-secondary:active,
+  .btn-ghost:active,
+  .result-copy:active { transform: none; }
+}

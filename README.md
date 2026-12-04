@@ -9,14 +9,15 @@
 ## Tính năng
 
 - ✅ Tự đọc clipboard khi mở popup
-- ✅ Tự động tính toán nếu dữ liệu hợp lệ
+- ✅ Tự động tính toán khi bạn nhập hoặc dán dữ liệu (chờ 300ms sau khi ngừng gõ)
 - ✅ Paste thủ công nếu clipboard trống
-- ✅ Hiển thị: ngày công, tổng giờ, giờ chuẩn (8h/ngày), dư/thiếu
+- ✅ Hiển thị Dư/Thiếu/Đúng giờ nổi bật ở đầu thẻ, kèm ngày công, tổng giờ và giờ chuẩn (8h/ngày)
 - ✅ Lưu dữ liệu lần cuối
 - ✅ Dark mode tự động theo Chrome theme
-- ✅ Ctrl+Enter để tính nhanh
+- ✅ Ctrl+Enter để tính lại ngay (không cần chờ)
 - ✅ Nút "Sao chép kết quả" để dán vào email/báo cáo
 - ✅ Báo số thứ tự các dòng không hợp lệ (hiển thị tối đa 10 dòng, phần còn lại gộp thành "và N dòng khác")
+- ✅ Hỗ trợ trình đọc màn hình: tóm tắt kết quả được đọc sau mỗi lần tính
 
 ## Định dạng dữ liệu
 
@@ -38,14 +39,23 @@ Mỗi dòng một giá trị `HH:mm`:
 
 Hiện chưa có tùy chọn để tính `00:00` là ngày công.
 
+### Về nhãn Dư/Thiếu
+
+- Tổng giờ lớn hơn giờ chuẩn → **Dư** (ví dụ `Dư +00:37`)
+- Tổng giờ nhỏ hơn giờ chuẩn → **Thiếu** (ví dụ `Thiếu -01:19`)
+- Tổng giờ bằng đúng giờ chuẩn → **Đúng giờ** (`00:00`, không tô màu xanh/đỏ)
+
 ---
 
 ## Cài đặt (local)
 
-1. Mở `chrome://extensions`
-2. Bật **Developer mode** (góc trên phải)
-3. Nhấn **Load unpacked**
-4. Chọn thư mục `work-time-extension`
+1. Cài dependency và build TypeScript (xem mục [Build TypeScript](#build-typescript)). Chrome chỉ đọc file `.js` đã build.
+2. Mở `chrome://extensions`
+3. Bật **Developer mode** (góc trên phải)
+4. Nhấn **Load unpacked**
+5. Chọn thư mục `work-time-extension`
+
+Sau khi sửa code `.ts`, build lại rồi nhấn nút reload của extension trong `chrome://extensions`.
 
 ---
 
@@ -77,22 +87,28 @@ npm run clean        # xóa các file .js đã build
 
 ```
 work-time-extension/
-├── manifest.json       # Manifest V3
-├── popup.html          # UI popup
-├── popup.ts / .js      # Controller
-├── popup.css           # Styles (dark mode included)
+├── manifest.json          # Manifest V3
+├── popup.html             # UI popup
+├── popup.ts / .js         # Controller (DOM, clipboard, storage)
+├── popup.css              # Styles (dark mode included)
 ├── utils/
-│   ├── calculator.ts       # Logic parse & tính toán (hàm thuần)
-│   ├── result-view.ts      # Tạo HTML thẻ kết quả (hàm thuần)
-│   ├── initial-source.ts   # Chọn nguồn dữ liệu khi mở popup
-│   └── *.js                # Compiled
-├── tests/                  # Unit test (vitest)
+│   ├── calculator.ts      # Logic parse & tính toán (hàm thuần)
+│   ├── result-view.ts     # Tạo HTML và văn bản sao chép của thẻ kết quả (hàm thuần)
+│   ├── initial-source.ts  # Chọn nguồn dữ liệu khi mở popup
+│   ├── debounce.ts        # Trì hoãn tính toán khi đang gõ (hàm thuần)
+│   └── *.js               # Compiled
+├── tests/                 # Unit test (vitest)
+├── docs/
+│   ├── implementation-notes.md  # Danh mục ghi chú triển khai theo tháng
+│   ├── improvement-plan.md      # Kế hoạch cải tiến
+│   └── notes/                   # Ghi chú quyết định, mỗi tháng một file
 ├── icons/
 │   ├── icon16.png
 │   ├── icon48.png
 │   └── icon128.png
-├── tsconfig.json           # Build
-├── tsconfig.test.json      # Typecheck
+├── AGENTS.md              # Hướng dẫn cho AI coding agent
+├── tsconfig.json          # Build
+├── tsconfig.test.json     # Typecheck
 ├── eslint.config.mjs
 ├── package.json
 └── README.md
@@ -102,11 +118,23 @@ work-time-extension/
 
 ## Ví dụ kết quả
 
+Thẻ kết quả hiển thị theo thứ tự: tiêu đề và nút sao chép, Dư/Thiếu, rồi ba số liệu.
+
 ```
-Ngày công:  5
-Tổng giờ:   40:37
-Giờ chuẩn:  40:00
-Dư:        +00:37
+Kết quả                                  [sao chép]
+Dư
++00:37
+Ngày công   Tổng giờ    Giờ chuẩn
+5           40:37       40:00
+```
+
+Khi bấm nút sao chép, văn bản đưa vào clipboard là:
+
+```
+Ngày công: 5
+Tổng giờ: 40:37
+Giờ chuẩn: 40:00
+Dư: +00:37
 ```
 
 ---

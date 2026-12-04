@@ -10,7 +10,7 @@
 
   <!-- Header -->
   <header class="header">
-    <div class="header__icon">⏱</div>
+    <div class="header__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M10 2h4"/></svg></div>
     <div>
       <div class="header__title">Work Time Calculator</div>
       <div class="header__sub">Tính ngày công từ clipboard</div>
@@ -34,18 +34,19 @@
         placeholder="Paste dữ liệu vào đây&#10;Ví dụ:&#10;08:30&#10;07:45&#10;08:20"
         spellcheck="false"
       ></textarea>
-      <p id="input-hint" class="textarea-hint">Mỗi dòng một giá trị HH:mm — Ctrl+Enter để tính nhanh. <span class="textarea-hint__note">00:00 được bỏ qua (ngày nghỉ).</span></p>
+      <p id="input-hint" class="textarea-hint">Mỗi dòng một giá trị HH:mm. Kết quả tự cập nhật khi bạn nhập. <span class="textarea-hint__note">00:00 được bỏ qua (ngày nghỉ).</span></p>
     </div>
 
     <!-- Buttons -->
     <div class="btn-row">
-      <button id="btn-calc"  class="btn-primary">▶ Tính toán</button>
-      <button id="btn-paste" class="btn-ghost"   title="Dán từ clipboard" aria-label="Dán từ clipboard">📋</button>
-      <button id="btn-clear" class="btn-ghost"   title="Xóa dữ liệu" aria-label="Xóa dữ liệu">🗑</button>
+      <button id="btn-calc"  class="btn-secondary" title="Tính lại (Ctrl+Enter)">Tính toán</button>
+      <button id="btn-paste" class="btn-ghost"   title="Dán từ clipboard" aria-label="Dán từ clipboard"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg></button>
+      <button id="btn-clear" class="btn-ghost"   title="Xóa dữ liệu" aria-label="Xóa dữ liệu"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
     </div>
 
-    <!-- Result -->
-    <div id="result-card" class="result-card" aria-live="polite"></div>
+    <!-- Result: the card is not a live region (it re-renders on every keystroke); the summary below is -->
+    <div id="result-card" class="result-card"></div>
+    <p id="result-summary" class="visually-hidden" aria-live="polite"></p>
 
   </main>
 

@@ -76,7 +76,21 @@ export function buildResultText(result: ICalcResult): string {
   ].join("\n");
 }
 
-/** Render the result grid shown after a successful calculation */
+/** Inline SVG icons: emoji render differently across OS, so they are not used here */
+const ICON_COPY = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+const ICON_WARNING = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+
+/** Short spoken summary for the screen-reader live region, e.g. "Dư +00:37, 5 ngày công" */
+export function buildResultSummary(result: ICalcResult): string {
+  const diff = getDiffDisplay(result);
+  return `${diff.label} ${diff.value}, ${result.workDays} ngày công`;
+}
+
+/**
+ * Render the result card: header with copy button, the Dư/Thiếu hero,
+ * then the three supporting figures. The card itself is not a live region;
+ * the summary from buildResultSummary is announced separately.
+ */
 export function renderResultHtml(
   result: ICalcResult,
   skippedCount: number,
@@ -87,6 +101,14 @@ export function renderResultHtml(
   const diff              = getDiffDisplay(result);
 
   return `
+    <div class="result-head">
+      <span class="result-head__title">Kết quả</span>
+      <button type="button" class="result-copy" aria-label="Sao chép kết quả" title="Sao chép kết quả">${ICON_COPY}</button>
+    </div>
+    <div class="result-hero ${diff.cssClass}">
+      <span class="result-hero__label">${diff.label}</span>
+      <span class="result-hero__value">${diff.value}</span>
+    </div>
     <div class="result-grid">
       <div class="result-item">
         <span class="result-item__label">Ngày công</span>
@@ -100,14 +122,9 @@ export function renderResultHtml(
         <span class="result-item__label">Giờ chuẩn</span>
         <span class="result-item__value result-item__value--muted">${requiredFormatted}</span>
       </div>
-      <div class="result-item result-item--highlight ${diff.cssClass}">
-        <span class="result-item__label">${diff.label}</span>
-        <span class="result-item__value">${diff.value}</span>
-      </div>
     </div>
     ${skippedCount > 0 ? `<p class="result-skipped">Đã bỏ qua ${skippedCount} dòng (không hợp lệ hoặc 00:00)</p>` : ""}
     ${renderInvalidLinesHtml(invalidLines)}
-    <button type="button" class="result-copy">📄 Sao chép kết quả</button>
   `;
 }
 
@@ -115,7 +132,7 @@ export function renderResultHtml(
 export function renderEmptyHtml(invalidLines: IInvalidLine[] = []): string {
   return `
       <div class="result-empty">
-        <span class="result-empty__icon">⚠️</span>
+        <span class="result-empty__icon">${ICON_WARNING}</span>
         <p>Không tìm thấy dữ liệu hợp lệ.</p>
         <p class="result-empty__hint">Định dạng cần là HH:mm (ví dụ: 08:30)</p>
         ${renderInvalidLinesHtml(invalidLines)}
