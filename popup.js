@@ -3,10 +3,12 @@
  * Main controller for Work Time Calculator popup UI
  */
 import { parseInput, calculate } from "./utils/calculator.js";
-import { renderResultHtml, renderEmptyHtml, buildResultText, buildResultSummary } from "./utils/result-view.js";
+import { renderResultHtml, renderEmptyHtml, buildResultText, buildResultSummary, buildResultStatus } from "./utils/result-view.js";
 import { resolveInitialSource } from "./utils/initial-source.js";
 import { debounce } from "./utils/debounce.js";
 import { buildCaptureOptions, buildResultImageFileName } from "./utils/share-result.js";
+import { resolveUndoText } from "./utils/undo-clear.js";
+import { withTimeout } from "./utils/with-timeout.js";
 // ── DOM refs ──────────────────────────────────────────────────────────────────
 const statusBanner = document.getElementById("status-banner");
 const statusText = document.getElementById("status-text");
@@ -14,6 +16,7 @@ const textarea = document.getElementById("data-input");
 const btnCalc = document.getElementById("btn-calc");
 const btnClear = document.getElementById("btn-clear");
 const btnPaste = document.getElementById("btn-paste");
+const btnUndo = document.getElementById("btn-undo");
 const resultCard = document.getElementById("result-card");
 const resultSummary = document.getElementById("result-summary");
 const toastEl = document.getElementById("toast");
@@ -35,14 +38,34 @@ function setStatus(msg, type) {
 }
 // ── Storage helpers ───────────────────────────────────────────────────────────
 const STORAGE_KEY_INPUT = "wtc_last_input";
+// Storage can be unavailable (e.g. outside the extension runtime): failures must not block the popup
 function saveInput(text) {
-    chrome.storage.local.set({ [STORAGE_KEY_INPUT]: text });
+    try {
+        chrome.storage.local.set({ [STORAGE_KEY_INPUT]: text });
+    }
+    catch {
+        // Not saved: the text stays in the textarea for this session only
+    }
+}
+function removeSavedInput() {
+    try {
+        chrome.storage.local.remove(STORAGE_KEY_INPUT);
+    }
+    catch {
+        // Nothing to remove when storage is unavailable
+    }
 }
 function loadSavedInput() {
     return new Promise((resolve) => {
-        chrome.storage.local.get(STORAGE_KEY_INPUT, (res) => {
-            resolve(res[STORAGE_KEY_INPUT] || "");
-        });
+        try {
+            chrome.storage.local.get(STORAGE_KEY_INPUT, (res) => {
+                // res can be undefined when the call failed (chrome.runtime.lastError)
+                resolve(res?.[STORAGE_KEY_INPUT] || "");
+            });
+        }
+        catch {
+            resolve("");
+        }
     });
 }
 // ── Calculate & render ────────────────────────────────────────────────────────
@@ -61,7 +84,8 @@ function runCalculation(options = {}) {
             resultCard.classList.remove("result-card--visible");
             resultSummary.textContent = "";
             // Cleared by hand: drop the saved copy too, so it is not restored on next open
-            chrome.storage.local.remove(STORAGE_KEY_INPUT);
+            removeSavedInput();
+            setStatus("Chưa có dữ liệu", "neutral");
         }
         else {
             showToast("Chưa có dữ liệu để tính!", "error");
@@ -74,6 +98,8 @@ function runCalculation(options = {}) {
         resultCard.innerHTML = renderEmptyHtml(invalidLines);
         resultCard.classList.add("result-card--visible");
         resultSummary.textContent = "";
+        // Without this the banner would keep an earlier "Đã tính" next to the error card
+        setStatus("Không có dòng hợp lệ, xem chi tiết bên dưới", "warn");
         return;
     }
     const result = calculate(validLines);
@@ -81,10 +107,11 @@ function runCalculation(options = {}) {
     resultCard.innerHTML = renderResultHtml(result, skippedCount, invalidLines);
     resultCard.classList.add("result-card--visible");
     resultSummary.textContent = buildResultSummary(result);
+    setStatus(buildResultStatus(result), "ok");
     // Save untrimmed so line numbers stay consistent after restore
     saveInput(textarea.value);
     if (!silent)
-        showToast("Tính toán thành công ✓", "success");
+        showToast("Tính toán thành công", "success");
 }
 // ── Clipboard ─────────────────────────────────────────────────────────────────
 async function readClipboard() {
@@ -102,6 +129,7 @@ async function pasteFromClipboard() {
         return;
     }
     textarea.value = text;
+    hideUndo();
     // Status banner is already a live region; a toast with the same text would be read twice
     setStatus("Đã dán từ clipboard", "ok");
     autoCalcIfValid(text);
@@ -122,7 +150,7 @@ async function copyResult() {
         return;
     try {
         await navigator.clipboard.writeText(lastResultText);
-        showToast("Đã sao chép kết quả ✓", "success");
+        showToast("Đã sao chép kết quả", "success");
     }
     catch {
         showToast("Không sao chép được", "error");
@@ -165,7 +193,7 @@ async function shareResultImage() {
         const blobPromise = captureResultBlob();
         try {
             await navigator.clipboard.write([new ClipboardItem({ "image/png": blobPromise })]);
-            showToast("Đã sao chép ảnh kết quả ✓", "success");
+            showToast("Đã sao chép ảnh kết quả", "success");
         }
         catch {
             // Clipboard write failed: if the capture itself failed, report that instead
@@ -186,41 +214,100 @@ async function shareResultImage() {
         isSharing = false;
     }
 }
-// ── Clear ─────────────────────────────────────────────────────────────────────
+// ── Clear & undo ──────────────────────────────────────────────────────────────
+/** Text removed by the last Clear, kept so it can be restored; null when there is nothing to undo */
+let undoText = null;
+let undoTimer = null;
+/** How long the undo button stays available after Clear */
+const UNDO_WINDOW_MS = 5000;
+function hideUndo() {
+    if (undoTimer)
+        clearTimeout(undoTimer);
+    undoTimer = null;
+    undoText = null;
+    btnUndo.hidden = true;
+}
+function showUndo() {
+    if (undoTimer)
+        clearTimeout(undoTimer);
+    btnUndo.hidden = false;
+    undoTimer = setTimeout(expireUndo, UNDO_WINDOW_MS);
+}
+/** Hide after the window, but keep the button while keyboard focus is on it */
+function expireUndo() {
+    if (document.activeElement === btnUndo) {
+        undoTimer = setTimeout(expireUndo, UNDO_WINDOW_MS);
+        return;
+    }
+    hideUndo();
+}
 function clearAll() {
+    undoText = resolveUndoText(undoText, textarea.value);
     textarea.value = "";
     resultCard.innerHTML = "";
     resultCard.classList.remove("result-card--visible");
     resultSummary.textContent = "";
     setStatus("Đã xóa dữ liệu", "neutral");
-    chrome.storage.local.remove(STORAGE_KEY_INPUT);
+    if (undoText === null) {
+        hideUndo();
+    }
+    else {
+        showUndo();
+    }
+    removeSavedInput();
+}
+function undoClear() {
+    if (undoText === null)
+        return;
+    const restored = undoText;
+    // Focus the textarea first: hiding the button while it has focus would drop focus to <body>
+    textarea.focus();
+    hideUndo();
+    textarea.value = restored;
+    setStatus("Đã khôi phục dữ liệu", "ok");
+    // Saved even when it has no valid line, so the text survives the next open
+    saveInput(restored);
+    runCalculation({ silent: true });
 }
 // ── Init ──────────────────────────────────────────────────────────────────────
+/** Longest wait for the clipboard before opening without it (the read can stay pending) */
+const CLIPBOARD_TIMEOUT_MS = 1500;
 async function init() {
-    const clipText = await readClipboard();
-    const saved = await loadSavedInput();
-    const source = resolveInitialSource(clipText, saved);
-    switch (source.kind) {
-        case "clipboard":
-            textarea.value = source.text;
-            setStatus("Đã đọc dữ liệu từ clipboard ✓", "ok");
-            runCalculation();
-            return;
-        case "saved":
-            textarea.value = source.text;
-            setStatus("Dữ liệu lần trước", "neutral");
-            return;
-        case "none":
-            setStatus("Không có dữ liệu clipboard — vui lòng paste bên dưới", "warn");
-            return;
+    try {
+        const clipText = await withTimeout(readClipboard(), CLIPBOARD_TIMEOUT_MS, "");
+        const saved = await loadSavedInput();
+        const source = resolveInitialSource(clipText, saved);
+        switch (source.kind) {
+            case "clipboard":
+                textarea.value = source.text;
+                setStatus("Đã đọc dữ liệu từ clipboard", "ok");
+                runCalculation();
+                return;
+            case "saved":
+                textarea.value = source.text;
+                setStatus("Dữ liệu lần trước", "neutral");
+                return;
+            case "none":
+                setStatus("Không có dữ liệu clipboard — vui lòng dán bên dưới", "warn");
+                return;
+        }
+    }
+    catch {
+        // Storage or clipboard unavailable: say so instead of leaving "Đang khởi động…" on screen
+        setStatus("Không đọc được dữ liệu khi mở, vui lòng dán bên dưới", "warn");
     }
 }
 // ── Event listeners ───────────────────────────────────────────────────────────
 btnCalc.addEventListener("click", () => runCalculation());
 // Live calculation: wait until typing pauses so partial values are not reported as errors mid-word
 const autoCalculate = debounce(() => runCalculation({ silent: true }), 300);
-textarea.addEventListener("input", () => autoCalculate());
+textarea.addEventListener("input", () => {
+    // Typing after a Clear means the old text is no longer the right thing to restore
+    hideUndo();
+    autoCalculate();
+});
 btnClear.addEventListener("click", clearAll);
+btnUndo.addEventListener("click", undoClear);
 btnPaste.addEventListener("click", pasteFromClipboard);
 // The card's content is re-rendered on every calculation, so listen on the container
 resultCard.addEventListener("click", (e) => {

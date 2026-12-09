@@ -20,6 +20,7 @@
   <!-- Status -->
   <div id="status-banner" class="status-banner status-banner--neutral" aria-live="polite">
     <span id="status-text">Đang khởi động…</span>
+    <button id="btn-undo" class="status-undo" type="button" hidden>Hoàn tác</button>
   </div>
 
   <!-- Body -->
@@ -31,10 +32,10 @@
       <textarea
         id="data-input"
         aria-describedby="input-hint"
-        placeholder="Paste dữ liệu vào đây&#10;Ví dụ:&#10;08:30&#10;07:45&#10;08:20"
+        placeholder="Dán cột giờ từ Excel"
         spellcheck="false"
       ></textarea>
-      <p id="input-hint" class="textarea-hint">Mỗi dòng một giá trị HH:mm. Kết quả tự cập nhật khi bạn nhập. <span class="textarea-hint__note">00:00 được bỏ qua (ngày nghỉ).</span></p>
+      <p id="input-hint" class="textarea-hint">Mỗi dòng một giá trị HH:mm, ví dụ 08:30, 07:45, 08:20. Kết quả tự cập nhật khi bạn nhập. <span class="textarea-hint__note">00:00 được bỏ qua (ngày nghỉ).</span></p>
     </div>
 
     <!-- Buttons -->

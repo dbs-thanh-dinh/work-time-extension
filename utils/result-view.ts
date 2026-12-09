@@ -54,7 +54,8 @@ interface IDiffDisplay {
 function getDiffDisplay(result: ICalcResult): IDiffDisplay {
   // Exact match: neither surplus nor shortfall, so no Dư/Thiếu label
   if (result.diffMinutes === 0) {
-    return { label: "Đúng giờ", value: "00:00", cssClass: "diff--neutral" };
+    // "±00:00" keeps exact-match apart from 00:00, which means a rest day
+    return { label: "Đúng giờ", value: "±00:00", cssClass: "diff--neutral" };
   }
 
   const sign = result.isOvertime ? "+" : "-";
@@ -81,6 +82,11 @@ const ICON_COPY = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" s
 const ICON_IMAGE = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`;
 const ICON_WARNING = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
 
+/** Status-banner text after a successful calculation, so it matches the card instead of a stale message */
+export function buildResultStatus(result: ICalcResult): string {
+  return `Đã tính: ${result.workDays} ngày công`;
+}
+
 /** Short spoken summary for the screen-reader live region, e.g. "Dư +00:37, 5 ngày công" */
 export function buildResultSummary(result: ICalcResult): string {
   const diff = getDiffDisplay(result);
@@ -91,6 +97,9 @@ export function buildResultSummary(result: ICalcResult): string {
  * Render the result card: header with copy and share-image buttons, the Dư/Thiếu hero,
  * then the three supporting figures. The card itself is not a live region;
  * the summary from buildResultSummary is announced separately.
+ *
+ * skippedCount is parseInput's total: rest days (00:00) plus invalid lines.
+ * Invalid lines are listed below, so only the rest-day share is shown as a notice.
  */
 export function renderResultHtml(
   result: ICalcResult,
@@ -100,6 +109,8 @@ export function renderResultHtml(
   const totalFormatted    = formatMinutes(result.totalMinutes);
   const requiredFormatted = formatMinutes(result.requiredMinutes);
   const diff              = getDiffDisplay(result);
+  // skippedCount also includes the invalid lines, which are already listed below
+  const restDayCount      = Math.max(0, skippedCount - invalidLines.length);
 
   return `
     <div class="result-head">
@@ -127,7 +138,7 @@ export function renderResultHtml(
         <span class="result-item__value result-item__value--muted">${requiredFormatted}</span>
       </div>
     </div>
-    ${skippedCount > 0 ? `<p class="result-skipped">Đã bỏ qua ${skippedCount} dòng (không hợp lệ hoặc 00:00)</p>` : ""}
+    ${restDayCount > 0 ? `<p class="result-skipped">Đã bỏ qua ${restDayCount} dòng ngày nghỉ (00:00)</p>` : ""}
     ${renderInvalidLinesHtml(invalidLines)}
   `;
 }

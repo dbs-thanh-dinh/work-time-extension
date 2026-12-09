@@ -15,6 +15,8 @@ export default tseslint.config(
       "utils/initial-source.js",
       "utils/debounce.js",
       "utils/share-result.js",
+      "utils/undo-clear.js",
+      "utils/with-timeout.js",
       "vendor/**",
     ],
   },
