@@ -1,1 +1,5 @@
 node_modules/
+
+# Local tool output (Impeccable critique snapshots, Playwright snapshots)
+.impeccable/
+.playwright-mcp/
