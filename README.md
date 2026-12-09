@@ -10,7 +10,8 @@
 
 - ✅ Tự đọc clipboard khi mở popup
 - ✅ Tự động tính toán khi bạn nhập hoặc dán dữ liệu (chờ 300ms sau khi ngừng gõ)
-- ✅ Paste thủ công nếu clipboard trống
+- ✅ Dán thủ công nếu clipboard trống
+- ✅ Nút "Xóa" có "Hoàn tác" trong 5 giây
 - ✅ Hiển thị Dư/Thiếu/Đúng giờ nổi bật ở đầu thẻ, kèm ngày công, tổng giờ và giờ chuẩn (8h/ngày)
 - ✅ Lưu dữ liệu lần cuối
 - ✅ Dark mode tự động theo Chrome theme
@@ -36,7 +37,7 @@ Mỗi dòng một giá trị `HH:mm`:
 
 ### Về `00:00`
 
-`00:00` được coi là **ngày nghỉ** (nghỉ phép, nghỉ lễ) nên không tính vào số ngày công. Dòng này **không** được báo là dòng lỗi, nhưng vẫn được đếm trong thông báo "Đã bỏ qua N dòng (không hợp lệ hoặc 00:00)". Thông báo này chỉ hiện khi có ít nhất một dòng hợp lệ.
+`00:00` được coi là **ngày nghỉ** (nghỉ phép, nghỉ lễ) nên không tính vào số ngày công. Dòng này **không** được báo là dòng lỗi, nhưng vẫn được đếm trong thông báo "Đã bỏ qua N dòng ngày nghỉ (00:00)". Dòng không hợp lệ không được đếm trong thông báo này vì đã liệt kê riêng bên dưới. Thông báo này chỉ hiện khi có ít nhất một dòng hợp lệ.
 
 Hiện chưa có tùy chọn để tính `00:00` là ngày công.
 
@@ -44,7 +45,7 @@ Hiện chưa có tùy chọn để tính `00:00` là ngày công.
 
 - Tổng giờ lớn hơn giờ chuẩn → **Dư** (ví dụ `Dư +00:37`)
 - Tổng giờ nhỏ hơn giờ chuẩn → **Thiếu** (ví dụ `Thiếu -01:19`)
-- Tổng giờ bằng đúng giờ chuẩn → **Đúng giờ** (`00:00`, không tô màu xanh/đỏ)
+- Tổng giờ bằng đúng giờ chuẩn → **Đúng giờ** (`±00:00`, không tô màu xanh/đỏ)
 
 ---
 

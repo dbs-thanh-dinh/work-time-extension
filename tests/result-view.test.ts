@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { calculate } from "../utils/calculator.js";
+import { calculate, parseInput } from "../utils/calculator.js";
 import {
+  buildResultStatus,
   buildResultSummary,
   buildResultText,
   escapeHtml,
@@ -28,11 +29,11 @@ describe("buildResultText", () => {
     );
   });
 
-  it("uses the neutral label and 00:00 when the total exactly matches", () => {
+  it("uses the neutral label and ±00:00 when the total exactly matches", () => {
     const text = buildResultText(calculate(["08:00"]));
 
     expect(text).toBe(
-      "Ngày công: 1\nTổng giờ: 08:00\nGiờ chuẩn: 08:00\nĐúng giờ: 00:00",
+      "Ngày công: 1\nTổng giờ: 08:00\nGiờ chuẩn: 08:00\nĐúng giờ: ±00:00",
     );
   });
 
@@ -52,12 +53,26 @@ describe("buildResultSummary", () => {
     expect(buildResultSummary(calculate(["07:00"]))).toBe("Thiếu -01:00, 1 ngày công");
   });
 
-  it("speaks the neutral label and 00:00 when the total exactly matches", () => {
-    expect(buildResultSummary(calculate(["08:00"]))).toBe("Đúng giờ 00:00, 1 ngày công");
+  it("speaks the neutral label and ±00:00 when the total exactly matches", () => {
+    expect(buildResultSummary(calculate(["08:00"]))).toBe("Đúng giờ ±00:00, 1 ngày công");
   });
 
   it("contains no HTML", () => {
     expect(buildResultSummary(calculate(["08:00"]))).not.toMatch(/[<>]/);
+  });
+});
+
+describe("buildResultStatus", () => {
+  it("names the work days so the status line agrees with the card", () => {
+    expect(buildResultStatus(calculate(["08:00", "08:30"]))).toBe("Đã tính: 2 ngày công");
+  });
+
+  it("uses the same wording for a single day", () => {
+    expect(buildResultStatus(calculate(["07:00"]))).toBe("Đã tính: 1 ngày công");
+  });
+
+  it("contains no HTML", () => {
+    expect(buildResultStatus(calculate(["08:00"]))).not.toMatch(/[<>]/);
   });
 });
 
@@ -155,10 +170,10 @@ describe("renderResultHtml", () => {
     expect(html).not.toContain("diff--over");
   });
 
-  it("shows zero difference as 00:00 with a neutral label (no Dư/Thiếu)", () => {
+  it("shows zero difference as ±00:00 with a neutral label (no Dư/Thiếu)", () => {
     const html = renderResultHtml(calculate(["08:00"]), 0);
 
-    expect(html).toContain('result-hero__value">00:00</span>');
+    expect(html).toContain('result-hero__value">±00:00</span>');
     expect(html).toContain(">Đúng giờ</span>");
     expect(html).toContain("diff--neutral");
     expect(html).not.toContain("diff--over");
@@ -167,12 +182,33 @@ describe("renderResultHtml", () => {
     expect(html).not.toContain(">Thiếu</span>");
   });
 
-  it("shows the skipped-lines notice only when skippedCount > 0", () => {
-    const withSkipped = renderResultHtml(calculate(["08:00"]), 2);
-    const withoutSkipped = renderResultHtml(calculate(["08:00"]), 0);
+  it("shows the rest-day notice when 00:00 lines were skipped", () => {
+    const html = renderResultHtml(calculate(["08:00"]), 2);
 
-    expect(withSkipped).toContain("Đã bỏ qua 2 dòng (không hợp lệ hoặc 00:00)");
-    expect(withoutSkipped).not.toContain("result-skipped");
+    expect(html).toContain("Đã bỏ qua 2 dòng ngày nghỉ (00:00)");
+  });
+
+  it("does not show the skipped notice when nothing was skipped", () => {
+    expect(renderResultHtml(calculate(["08:00"]), 0)).not.toContain("result-skipped");
+  });
+
+  it("counts invalid lines only once: they are listed, not repeated in the skipped notice", () => {
+    // Real parser output: 2 invalid lines and 1 rest day, skippedCount = 3
+    const { validLines, skippedCount, invalidLines } = parseInput("08:00\n8.5\n00:00\nabc");
+    const html = renderResultHtml(calculate(validLines), skippedCount, invalidLines);
+
+    expect(html).toContain("Đã bỏ qua 1 dòng ngày nghỉ (00:00)");
+    expect(html).not.toContain("Đã bỏ qua 3");
+    expect(html).toContain("Dòng 2: <code>8.5</code>");
+    expect(html).toContain("Dòng 4: <code>abc</code>");
+  });
+
+  it("shows no skipped notice when every skipped line was invalid", () => {
+    const { validLines, skippedCount, invalidLines } = parseInput("08:00\n8.5");
+    const html = renderResultHtml(calculate(validLines), skippedCount, invalidLines);
+
+    expect(html).not.toContain("result-skipped");
+    expect(html).toContain("Dòng 2: <code>8.5</code>");
   });
 
   it("lists invalid lines below the result when provided", () => {
